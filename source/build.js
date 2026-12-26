@@ -84,7 +84,8 @@ ${o.body(h,A)}
 }
 const end=(t,h,A)=>`<section class="end"><img src="${A}lyon.webp" alt="" width="1800" height="771" loading="lazy"><div class="w"><h2>${t.home.cH}</h2><p class="lead">${t.home.cP}</p><div class="row"><a class="btn main" href="${h('contact')}">${t.ui.talk}</a></div></div></section>`;
 const pjImg=(t,A,w)=>`<img src="${A}projets/${w.id}${w.parLangue?'-'+t.code:''}.webp" alt="${e(w[t.code].a)}" width="1440" height="900" loading="lazy">`;
-const pjGo=(t,h,w,c)=>w.lien?`<a class="${c}" href="${w.lien}" target="_blank" rel="noopener">${/youtube/.test(w.lien)?t.work.watch:t.work.visit}<span class="vh"> ${w[t.code].n} (${t.work.tab})</span></a>`:`<a class="${c}" href="${h('contact','?s=ia')}">${t.work.demo}<span class="vh"> ${w[t.code].n}</span></a>`;
+const pjGo=(t,h,w,c)=>w.lien?`<a class="${c}" href="${w.lien}" target="_blank" rel="noopener">${/youtube/.test(w.lien)?t.work.watch:t.work.visit}<span class="vh"> ${w[t.code].n} (${t.work.tab})</span></a>`:`<a class="${c}" href="${h('contact','?s='+(w.sujet||'ia'))}">${t.work.demo}<span class="vh"> ${w[t.code].n}</span></a>`;
+const pjPdf=(t,A,w)=>w.extrait?`<a class="btn main" href="${A}projets/${w.extrait}" target="_blank" rel="noopener">${t.work.sample}<span class="vh"> ${w[t.code].n} (${t.work.tab})</span></a>`:'';
 const pjTag=(t,w)=>`<p class="etat ${w.etat}"><b>${t.work.st[w.etat]}</b><span>${w[t.code].k}</span></p>`;
 const pjCard=(t,h,A,w,go)=>`<li>${pjImg(t,A,w)}${pjTag(t,w)}<h3>${w[t.code].n}</h3><p>${w[t.code].p}</p>${go&&w.etat!='prep'?pjGo(t,h,w,'go'):''}</li>`;
 const pp=(t,id)=>`<button class="pp" type="button"${id?` id="${id}"`:''} hidden aria-pressed="false" aria-label="${t.ui.pause}" data-pause="${t.ui.pause}" data-play="${t.ui.play}">${icons}</button>`;
@@ -127,7 +128,7 @@ ${end(t,h,A)}`});
 ${end(t,h,A)}`})});
  const Z=t.work;
  add('work',{...Z,body:(h,A)=>`<section class="ph"><div class="w"><h1>${Z.h1}</h1><p class="lead">${Z.lead}</p></div></section>
-<section class="sec"><div class="w pjs">${W.filter(w=>w.grand).map(w=>{const c=w[l];return `<article class="pj" id="${w.id}">${pjImg(t,A,w)}<div>${pjTag(t,w)}<h2>${c.n}</h2><p class="lead">${c.p}</p><ul>${c.f.map(x=>`<li>${x}</li>`).join('')}</ul><div class="row">${pjGo(t,h,w,'btn'+(w.lien?' main':''))}</div></div></article>`}).join('')}</div></section>
+<section class="sec"><div class="w pjs">${W.filter(w=>w.grand).map(w=>{const c=w[l];return `<article class="pj" id="${w.id}">${pjImg(t,A,w)}<div>${pjTag(t,w)}<h2>${c.n}</h2><p class="lead">${c.p}</p><ul>${c.f.map(x=>`<li>${x}</li>`).join('')}</ul><div class="row">${pjPdf(t,A,w)}${pjGo(t,h,w,'btn'+(w.lien?' main':''))}</div></div></article>`}).join('')}</div></section>
 <section class="sec mist"><div class="w"><h2>${Z.more}</h2><ul class="cards">${W.filter(w=>!w.grand).map(w=>pjCard(t,h,A,w,true)).join('')}</ul></div></section>
 ${end(t,h,A)}`});
  const P=t.path;
