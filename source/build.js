@@ -86,6 +86,7 @@ const end=(t,h,A)=>`<section class="end"><img src="${A}lyon.webp" alt="" width="
 const pjImg=(t,A,w)=>`<img src="${A}projets/${w.id}${w.parLangue?'-'+t.code:''}.webp" alt="${e(w[t.code].a)}" width="1440" height="900" loading="lazy">`;
 const pjGo=(t,h,w,c)=>w.lien?`<a class="${c}" href="${w.lien}" target="_blank" rel="noopener">${/youtube/.test(w.lien)?t.work.watch:t.work.visit}<span class="vh"> ${w[t.code].n} (${t.work.tab})</span></a>`:`<a class="${c}" href="${h('contact','?s='+(w.sujet||'ia'))}">${t.work.demo}<span class="vh"> ${w[t.code].n}</span></a>`;
 const pjPdf=(t,A,w)=>w.extrait?`<a class="btn main" href="${A}projets/${w.extrait}" target="_blank" rel="noopener">${t.work.sample}<span class="vh"> ${w[t.code].n} (${t.work.tab})</span></a>`:'';
+const pjPage=(t,A,w)=>w.page?`<a class="btn main" href="${A.replace('assets/','')}${w.page}">${t.work.page}<span class="vh"> ${w[t.code].n}</span></a>`:'';
 const pjTag=(t,w)=>`<p class="etat ${w.etat}"><b>${t.work.st[w.etat]}</b><span>${w[t.code].k}</span></p>`;
 const pjCard=(t,h,A,w,go)=>`<li>${pjImg(t,A,w)}${pjTag(t,w)}<h3>${w[t.code].n}</h3><p>${w[t.code].p}</p>${go&&w.etat!='prep'?pjGo(t,h,w,'go'):''}</li>`;
 const pp=(t,id)=>`<button class="pp" type="button"${id?` id="${id}"`:''} hidden aria-pressed="false" aria-label="${t.ui.pause}" data-pause="${t.ui.pause}" data-play="${t.ui.play}">${icons}</button>`;
@@ -128,7 +129,7 @@ ${end(t,h,A)}`});
 ${end(t,h,A)}`})});
  const Z=t.work;
  add('work',{...Z,body:(h,A)=>`<section class="ph"><div class="w"><h1>${Z.h1}</h1><p class="lead">${Z.lead}</p></div></section>
-<section class="sec"><div class="w pjs">${W.filter(w=>w.grand).map(w=>{const c=w[l];return `<article class="pj" id="${w.id}">${pjImg(t,A,w)}<div>${pjTag(t,w)}<h2>${c.n}</h2><p class="lead">${c.p}</p><ul>${c.f.map(x=>`<li>${x}</li>`).join('')}</ul><div class="row">${pjPdf(t,A,w)}${pjGo(t,h,w,'btn'+(w.lien?' main':''))}</div></div></article>`}).join('')}</div></section>
+<section class="sec"><div class="w pjs">${W.filter(w=>w.grand).map(w=>{const c=w[l];return `<article class="pj" id="${w.id}">${pjImg(t,A,w)}<div>${pjTag(t,w)}<h2>${c.n}</h2><p class="lead">${c.p}</p><ul>${c.f.map(x=>`<li>${x}</li>`).join('')}</ul><div class="row">${pjPage(t,A,w)}${pjPdf(t,A,w)}${pjGo(t,h,w,'btn'+(w.lien?' main':''))}</div></div></article>`}).join('')}</div></section>
 <section class="sec mist"><div class="w"><h2>${Z.more}</h2><ul class="cards">${W.filter(w=>!w.grand).map(w=>pjCard(t,h,A,w,true)).join('')}</ul></div></section>
 ${end(t,h,A)}`});
  const P=t.path;
@@ -162,7 +163,7 @@ ${I('msg',C.msg,`<textarea id="msg" name="msg" maxlength="1500" placeholder="${e
 const all=Object.assign({},...L.map(build));
 const f=L[0];all['404.html']=page(f,'nf',{title:f.nf.title,desc:f.nf.p,body:h=>`<section class="ph"><div class="w"><h1>${f.nf.h1}</h1><p class="lead">${f.nf.p}</p><div class="row"><a class="btn main" href="${h('home')}">${f.nf.c}</a></div></div></section>`});
 const day=new Date().toISOString().slice(0,10);
-all['sitemap.xml']='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+L.flatMap(t=>PAGES.map(p=>`<url><loc>${url(t.code,p)}</loc><lastmod>${day}</lastmod>${L.map(k=>`<xhtml:link rel="alternate" hreflang="${k.code}" href="${url(k.code,p)}"/>`).join('')}</url>`)).join('\n')+'\n</urlset>\n';
+all['sitemap.xml']='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+L.flatMap(t=>PAGES.map(p=>`<url><loc>${url(t.code,p)}</loc><lastmod>${day}</lastmod>${L.map(k=>`<xhtml:link rel="alternate" hreflang="${k.code}" href="${url(k.code,p)}"/>`).join('')}</url>`)).join('\n')+W.filter(w=>w.page).map(w=>`\n<url><loc>${BASE}${w.page.replace('index.html','')}</loc><lastmod>${day}</lastmod></url>`).join('')+'\n</urlset>\n';
 all['robots.txt']=`User-agent: *\nAllow: /\nSitemap: ${BASE}sitemap.xml\n`;
 all['site.webmanifest']=JSON.stringify({name:'Quantum Vibe Consulting',short_name:'Quantum Vibe',start_url:'./index.html',display:'browser',background_color:'#0b1b3a',theme_color:'#0b1b3a',icons:[{src:'assets/icone-192.png',sizes:'192x192',type:'image/png'},{src:'assets/icone-512.png',sizes:'512x512',type:'image/png'}]},null,1);
 all['.nojekyll']='';
