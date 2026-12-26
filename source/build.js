@@ -1,0 +1,175 @@
+// Construit le site : node build.js  ->  ../site
+const fs=require('fs'),path=require('path');
+const BASE=process.env.BASE||'https://iafun69100-source.github.io/quantum-vibe-consulting/';
+const OUT=process.env.OUT||path.join(__dirname,'..','site');
+const L=['fr','en','es','ar'].map(l=>require('./content/'+l));
+const X=['radio','reseaux','cyber','ia','validation'];
+const TOOL={radio:'link',reseaux:'sub',cyber:'pw',ia:'auto',validation:'test'};
+const EN={home:'index',radio:'radio-frequency',reseaux:'telecom-networks',cyber:'cybersecurity',ia:'artificial-intelligence',validation:'validation-delivery',path:'background',train:'training',tools:'tools',contact:'contact',legal:'legal'};
+const S={fr:{home:'index',radio:'radiofrequences',reseaux:'reseaux-telecoms',cyber:'cybersecurite',ia:'intelligence-artificielle',validation:'validation-pilotage',path:'parcours',train:'formations',tools:'outils',contact:'contact',legal:'mentions-legales'},en:EN,ar:EN,
+es:{home:'index',radio:'radiofrecuencia',reseaux:'redes-telecomunicaciones',cyber:'ciberseguridad',ia:'inteligencia-artificial',validation:'validacion-gestion',path:'trayectoria',train:'formacion',tools:'herramientas',contact:'contacto',legal:'aviso-legal'}};
+const PAGES=Object.keys(EN);
+const e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const file=(l,p)=>(l=='fr'?'':l+'/')+S[l][p]+'.html';
+const url=(l,p)=>BASE+(p=='home'?(l=='fr'?'':l+'/'):file(l,p));
+const icons='<svg class="a" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg><svg class="b" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg>';
+const mail=(t,h)=>`<a data-mail href="${h('contact')}">${t.nav.contact}</a>`;
+
+function page(t,p,o){
+ const l=t.code,up=l=='fr'?'':'../',h=(q,x='')=>S[l][q]+'.html'+x,to=k=>up+file(k,p=='nf'?'home':p),A=up+'assets/';
+ const cur=q=>q==p?' aria-current="page"':'';
+ const org={'@type':'ProfessionalService','@id':BASE+'#org',name:'Quantum Vibe Consulting',legalName:'Quantum Vibe Consulting SAS',url:BASE,logo:BASE+'assets/icone-512.png',image:BASE+'assets/partage.jpg',foundingDate:'2023-10-16',vatID:'FR69980628697',founder:{'@id':BASE+'#mo'},address:{'@type':'PostalAddress',streetAddress:'12 chemin Maurice Ferréol',postalCode:'69120',addressLocality:'Vaulx-en-Velin',addressCountry:'FR'},areaServed:['Lyon','France','Europe'],knowsAbout:X.map(k=>t.exp[k].nav)};
+ const mo={'@type':'Person','@id':BASE+'#mo',name:'Mohamed Oubrahime',worksFor:{'@id':BASE+'#org'},alumniOf:'École nationale d’ingénieurs de Brest (ENIB)',knowsLanguage:['ar','fr','en','es']};
+ const g=[{'@type':'WebPage',...(p=='nf'?{}:{'@id':url(l,p)}),name:o.title,description:o.desc,inLanguage:l,about:{'@id':BASE+'#org'}}];
+ if(p=='home'||p=='contact')g.push(org,mo);if(p=='path')g.push(mo);
+ if(X.includes(p))g.push({'@type':'Service',name:t.exp[p].nav,description:o.desc,provider:{'@type':'ProfessionalService','@id':BASE+'#org',name:'Quantum Vibe Consulting',url:BASE}});
+ let out=`<!DOCTYPE html>
+<html lang="${l}" dir="${t.dir}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${e(o.title)}</title>
+<meta name="description" content="${e(o.desc)}">
+${p=='nf'?`<meta name="robots" content="noindex">\n<base href="${BASE}">`:`<link rel="canonical" href="${url(l,p)}">
+${L.map(k=>`<link rel="alternate" hreflang="${k.code}" href="${url(k.code,p)}">`).join('\n')}
+<link rel="alternate" hreflang="x-default" href="${url('en',p)}">
+<meta property="og:url" content="${url(l,p)}">`}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quantum Vibe Consulting">
+<meta property="og:locale" content="${t.loc}">
+<meta property="og:title" content="${e(o.title)}">
+<meta property="og:description" content="${e(o.desc)}">
+<meta property="og:image" content="${BASE}assets/partage.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1b3a">
+<link rel="icon" href="${A}icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${A}icone-180.png">
+<link rel="manifest" href="${up}site.webmanifest">
+<link rel="stylesheet" href="${A}site.css">
+<script src="${up}contact.js" defer></script>
+<script src="${A}site.js" defer></script>
+<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':g}).replace(/</g,'\\u003c')}</script>
+</head>
+<body>
+<a class="skip" href="#main">${t.ui.skip}</a>
+<header class="top"><div class="w bar">
+<a class="logo" href="${h('home')}"${cur('home')}><img src="${A}logo-clair.svg" alt="Quantum Vibe Consulting" width="182" height="56"></a>
+<button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav" data-o="${t.ui.menu}" data-c="${t.ui.close}">${t.ui.menu}</button>
+<nav class="nav" id="nav" aria-label="${t.ui.menu}">
+<details><summary>${t.nav.exp}</summary><div class="drop">${X.map(k=>`<a href="${h(k)}"${cur(k)}>${t.exp[k].nav}</a>`).join('')}</div></details>
+<a href="${h('path')}"${cur('path')}>${t.nav.path}</a>
+<a href="${h('train')}"${cur('train')}>${t.nav.train}</a>
+<a href="${h('tools')}"${cur('tools')}>${t.nav.tools}</a>
+<details class="lang"><summary aria-label="${t.ui.lang}: ${t.name}">${t.name}</summary><div class="drop">${L.map(k=>`<a href="${to(k.code)}" lang="${k.code}" hreflang="${k.code}"${k==t?' aria-current="true"':''}>${k.name}</a>`).join('')}</div></details>
+<a class="cta" href="${h('contact')}"${cur('contact')}>${t.nav.contact}</a>
+</nav></div></header>
+<main id="main">
+${o.body(h,A)}
+</main>
+<footer><div class="w">
+<div class="fg">
+<div><img src="${A}logo-clair.svg" alt="" width="247" height="76" loading="lazy"><p>${t.ui.rights}</p></div>
+<div><h2>${t.nav.exp}</h2><ul>${X.map(k=>`<li><a href="${h(k)}">${t.exp[k].nav}</a></li>`).join('')}</ul></div>
+<div><h2>${t.ui.site}</h2><ul>${['path','train','tools','contact'].map(k=>`<li><a href="${h(k)}">${t.nav[k]}</a></li>`).join('')}</ul></div>
+<div><h2>${t.nav.contact}</h2><ul><li data-mailbox hidden>${mail(t,h)}</li><li dir="ltr"${l=='ar'?' class="ra"':''}>12 chemin Maurice Ferréol<br>69120 Vaulx-en-Velin, France</li></ul></div>
+</div>
+<div class="base"><span dir="ltr">© 2026 Quantum Vibe Consulting, SAS, RCS Lyon 980 628 697</span><a href="${h('legal')}">${t.ui.legal}</a></div>
+</div></footer>
+</body></html>`;
+ if(l=='fr')out=out.replace(/>[^<]+</g,m=>m.replace(/ ([:;?!%»])/g,'\u00a0$1').replace(/« /g,'«\u00a0').replace(/(\d) (ans|dB|h|km|€)\b/g,'$1\u00a0$2'));
+ return out;
+}
+const end=(t,h,A)=>`<section class="end"><img src="${A}lyon.webp" alt="" width="1800" height="771" loading="lazy"><div class="w"><h2>${t.home.cH}</h2><p class="lead">${t.home.cP}</p><div class="row"><a class="btn main" href="${h('contact')}">${t.ui.talk}</a></div></div></section>`;
+const pp=(t,id)=>`<button class="pp" type="button"${id?` id="${id}"`:''} hidden aria-pressed="false" aria-label="${t.ui.pause}" data-pause="${t.ui.pause}" data-play="${t.ui.play}">${icons}</button>`;
+const F=(n,l,v)=>`<label>${l}<input name="${n}" value="${v}" inputmode="${v[0]=='-'?'text':'decimal'}" dir="ltr" autocomplete="off"></label>`;
+const D=(k,l)=>`<div><dt>${l}</dt><dd data-o="${k}">–</dd></div>`;
+function tool(t,k){
+ const c=t.tools[k],g='<div class="gauge" aria-hidden="true"><i></i></div>',col=t.code=='fr'?' : ':': ';let f,o;
+ if(k=='link'){f=F('f',c.f,'5500')+F('d',c.d,'2')+F('tx',c.tx,'20')+F('l',c.l,'2')+F('g1',c.g1,'16')+F('g2',c.g2,'16')+F('s',c.s,'-75');
+  o=`<div><span>${c.m}</span><div class="big" data-o="m">–</div></div>${g}<p class="verdict" data-o="v" role="status"></p><dl>${D('eirp',c.eirp)}${D('fspl',c.fspl)}${D('rx',c.rx)}${D('fr',c.fr)}</dl>`}
+ if(k=='sub'){f=`<label class="full">${c.ip}<input name="ip" value="192.168.10.37/26" dir="ltr" autocomplete="off" spellcheck="false"></label><p class="msg bad full" role="alert" hidden>${c.err}</p>`;
+  o=`<dl>${D('net',c.net)}${D('mask',c.mask)}${D('bc',c.bc)}${D('range',c.range)}${D('n',c.n)}</dl>`}
+ if(k=='pw'){f=`<div class="full lab"><label for="len"><span>${c.len}${col}<span data-o="n">16</span></span></label><input type="range" id="len" name="len" min="8" max="32" value="16"></div><label class="chk full"><input type="checkbox" name="sym" checked>${c.sym}</label><div class="row flat full"><button class="btn main" type="submit">${c.gen}</button></div>`;
+  o=`<div><span>${c.out}</span><div class="pwd" data-o="pw"></div></div><div><button class="btn cpw" type="button" data-ok="${t.ui.copied}">${t.ui.copy}</button></div>${g}<p class="verdict" data-o="v" role="status"></p><dl>${D('bits',c.bits)}</dl>`}
+ if(k=='auto'){f=F('m',c.m,'15')+F('w',c.w,'20')+F('pp',c.pp,'3')+F('pc',c.pc,'70');o=`<div role="status"><span>${c.y}</span><div class="big"><span data-o="h">–</span> <small>${c.h1}</small></div><p class="verdict" data-o="d"></p></div>`}
+ if(k=='test'){f=F('r',c.r,'99')+F('c',c.c,'95');o=`<div role="status"><span>${c.o}</span><div class="big" data-o="n">–</div></div>`}
+ const at=[c.v&&`data-v="${e(JSON.stringify(c.v))}"`,c.none&&`data-none="${c.none}"`,c.bit&&`data-bit="${c.bit}"`,c.d1&&`data-d="${c.d1}"`].filter(Boolean).join(' ');
+ return `<div class="tool" data-tool="${k}"><form novalidate aria-label="${e(c.h)}">${f}</form><div class="out dark" ${at}>${o}${c.n&&k!='sub'?`<p class="fine">${c.n}</p>`:''}</div></div>`}
+
+function build(t){
+ const l=t.code,H=t.home,w={},add=(p,o)=>w[file(l,p)]=page(t,p,o);
+ add('home',{...H,body:(h,A)=>`<section class="hero">
+<div class="w hero-in"><h1>${H.h1}</h1><p class="lead">${H.lead}</p><div class="row"><a class="btn main" href="${h('contact')}">${t.ui.talk}</a><a class="btn" href="#expertises">${H.cta2}</a></div></div>
+<div class="stage"><img src="${A}radio.webp" alt="" width="1920" height="1080" fetchpriority="high"><canvas id="waves" aria-hidden="true"></canvas></div>
+<div class="meter"><div class="w"><div class="val"><span>${H.rx}</span><b id="rx">–</b></div><div class="val"><span>${H.dist}</span><b id="dist">–</b></div><div class="sigw"><div class="sig" aria-hidden="true"><i></i><i></i><i></i><i></i></div><b id="qual" data-q="${H.q.join('|')}"></b></div><p class="sim"><strong>${H.hint}</strong>${H.sim}</p>${pp(t,'hpp')}</div></div>
+</section>
+<section class="w"><ul class="figs">${H.figs.map(f=>`<li><b>${f[0]}</b><span>${f[1]}</span></li>`).join('')}</ul></section>
+<section class="sec mist" id="expertises"><div class="w"><h2>${H.expH}</h2><p class="lead">${H.expP}</p>
+<ul class="xp">${X.map((k,i)=>`<li${i?'':' class="on"'}><a href="${h(k)}"><img src="${A}${k}-m.webp" alt="" width="960" height="540" loading="lazy"><h3>${t.exp[k].nav}</h3><p>${t.exp[k].short}</p></a></li>`).join('')}</ul></div></section>
+<section class="sec dark"><div class="w duo"><img src="${A}portrait.webp" alt="${H.fA}" width="900" height="1125" loading="lazy"><div><h2>${H.fH}</h2><div class="txt">${H.fP.map(x=>`<p>${x}</p>`).join('')}</div><div class="row"><a class="btn" href="${h('path')}">${H.fC}</a></div></div></div></section>
+<section class="sec"><div class="w"><h2>${H.stH}</h2><ol class="three">${H.steps.map(s=>`<li><h3>${s[0]}</h3><p>${s[1]}</p></li>`).join('')}</ol></div></section>
+<section class="sec mist"><div class="w split"><div><h2>${H.tH}</h2><p class="lead">${H.tP}</p><div class="row"><a class="btn" href="${h('tools')}">${H.tC}</a></div></div><ul class="toolist">${X.map(k=>`<li><a href="${h('tools','#'+TOOL[k])}">${t.tools[TOOL[k]].h}</a></li>`).join('')}</ul></div></section>
+<section class="sec"><div class="w"><h2>${H.mH}</h2><p class="lead">${H.mP}</p><ul class="three">${H.made.map(m=>`<li><span class="tag">${m[1]}</span><h3>${m[0]}</h3><p>${m[2]}</p></li>`).join('')}</ul></div></section>
+${end(t,h,A)}`});
+ X.forEach(k=>{const c=t.exp[k],s=t.sec,T=TOOL[k];add(k,{...c,body:(h,A)=>`<section class="ph media"><div class="w"><h1>${c.h1}</h1><p class="lead">${c.lead}</p><div class="row"><a class="btn main" href="${h('contact','?s='+k)}">${t.ui.talk}</a></div></div><div class="bg"><img src="${A}${k}.webp" alt="" width="1920" height="1080" fetchpriority="high"><video muted loop playsinline preload="none" poster="${A}${k}.webp" aria-hidden="true" tabindex="-1"><source src="${A}${k}.mp4" type="video/mp4"></video></div>${pp(t)}</section>
+<section class="sec"><div class="w"><h2>${s.do}</h2><ul class="list">${c.do.map(d=>`<li><h3>${d[0]}</h3><p>${d[1]}</p></li>`).join('')}</ul></div></section>
+<section class="sec mist"><div class="w"><h2>${s.when}</h2><dl class="qa">${c.when.map(d=>`<div><dt>${d[0]}</dt><dd>${d[1]}</dd></div>`).join('')}</dl></div></section>
+<section class="sec"><div class="w split t"><div><h2>${s.proof}</h2><p class="proof">${c.proof}</p><p><a class="go" href="${h('path')}">${H.fC}</a></p></div><div><h2>${s.tech}</h2><ul class="chips">${c.tech.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></section>
+<section class="sec mist"><div class="w"><h2>${s.tool}</h2><p class="lead">${t.tools[T].h}. ${t.tools[T].p}</p>${tool(t,T)}</div></section>
+<section class="sec"><div class="w"><h2>${t.ui.others}</h2><ul class="next">${X.filter(q=>q!=k).map(q=>`<li><a href="${h(q)}">${t.exp[q].nav}</a></li>`).join('')}</ul></div></section>
+${end(t,h,A)}`})});
+ const P=t.path;
+ add('path',{...P,body:(h,A)=>`<section class="ph"><div class="w phf"><div><h1>${P.h1}</h1><p class="lead">${P.lead}</p><div class="row"><a class="btn main" href="${h('contact')}">${t.ui.talk}</a></div></div><div class="pic"><img src="${A}portrait.webp" alt="${H.fA}" width="900" height="1125"></div></div></section>
+<section class="sec"><div class="w"><h2>${P.tlH}</h2><div class="gantt" aria-hidden="true">${[2002,2008,2014,2020,2026].map(y=>`<u data-y="${y}">${y}</u>`).join('')}${P.tl.map((x,i)=>`<i class="g${i}${i==6?' o':i==5?' n':''}">${x[1]}</i>`).join('')}</div>
+<ol class="tl">${P.tl.map(x=>`<li><b>${x[0]}</b><h3>${x[1]}<span>${x[2]}</span></h3><p>${x[3]}</p></li>`).join('')}</ol></div></section>
+<section class="sec dark"><div class="w"><h2>${P.skH}</h2><ul class="six">${P.sk.map(x=>`<li><h3>${x[0]}</h3><p>${x[1]}</p></li>`).join('')}</ul></div></section>
+<section class="sec"><div class="w split t"><h2>${P.eduH}</h2><ul class="edu">${P.edu.map(x=>`<li>${x}</li>`).join('')}</ul></div></section>
+${end(t,h,A)}`});
+ const R=t.train;
+ add('train',{...R,body:(h,A)=>`<section class="ph media"><div class="w"><h1>${R.h1}</h1><p class="lead">${R.lead}</p><div class="row"><a class="btn main" href="${h('contact','?s=formation')}">${R.cta}</a></div></div><div class="bg"><img src="${A}formation.webp" alt="" width="1920" height="1080" fetchpriority="high"></div></section>
+<section class="sec"><div class="w"><h2>${R.lH}</h2><ul class="prog">${R.pr.map(x=>`<li><h3>${x[0]}</h3><p>${R.aud}${l=='fr'?' :':':'} ${x[1]}</p><ul>${x[2].map(y=>`<li>${y}</li>`).join('')}</ul><a class="go" href="${h(x[3])}">${t.exp[x[3]].nav}</a></li>`).join('')}</ul></div></section>
+<section class="sec mist"><div class="w split t"><h2>${R.howH}</h2><div><p class="lead">${R.how}</p><div class="row"><a class="btn" href="${h('contact','?s=formation')}">${R.cta}</a></div></div></div></section>
+${end(t,h,A)}`});
+ const O=t.tools;
+ add('tools',{...O,body:(h,A)=>`<section class="ph"><div class="w"><h1>${O.h1}</h1><p class="lead">${O.lead}</p></div></section>
+<section class="sec mist"><div class="w">${X.map(k=>{const q=TOOL[k];return `<div class="tooldiv" id="${q}"><h2>${O[q].h}</h2><p class="lead">${O[q].p}</p>${tool(t,q)}</div>`}).join('')}</div></section>
+${end(t,h,A)}`});
+ const C=t.contact,I=(n,lab,h,c='')=>`<div class="lab ${c}"><label for="${n}">${lab}</label>${h}</div>`;
+ add('contact',{...C,body:(h,A)=>`<section class="ph"><div class="w"><h1>${C.h1}</h1><p class="lead">${C.lead}</p></div></section>
+<section class="sec"><div class="w ct"><dl><div data-mailbox hidden><dt>${C.mail}</dt><dd>${mail(t,h)}</dd></div><div><dt>${C.addr}</dt><dd dir="ltr"${l=='ar'?' class="ra"':''}>12 chemin Maurice Ferréol<br>69120 Vaulx-en-Velin, France</dd></div></dl>
+<form class="cform" id="cf" novalidate data-subj="${e(C.subj)}" data-ok="${e(C.ok)}" data-cp="${e(C.copied)}" data-eh="${e(C.errH)}" data-e1="${e(C.e1)}" data-e2="${e(C.e2)}" data-e3="${e(C.e3)}" data-e4="${e(C.e4)}">
+${I('nom',C.name,'<input id="nom" name="nom" maxlength="100" autocomplete="name" required>')}${I('org',C.org,'<input id="org" name="org" maxlength="120" autocomplete="organization">')}
+${I('email',C.email,'<input id="email" name="email" type="email" maxlength="160" autocomplete="email" dir="ltr" required>')}${I('dom',C.dom,`<select id="dom" name="dom" required><option value="">${C.pick}</option>${X.map(k=>`<option value="${k}">${t.exp[k].nav}</option>`).join('')}<option value="formation">${C.formation}</option><option value="autre">${C.other}</option></select>`)}
+${I('msg',C.msg,`<textarea id="msg" name="msg" maxlength="1500" placeholder="${e(C.ph)}" required></textarea>`,'full')}
+<div class="row flat full"><button class="btn main" type="submit">${C.send}</button><button class="btn" type="button" id="cc">${C.cp}</button></div>
+<p class="msg full" id="cs" role="status"></p><p class="fine full">${C.note}</p></form></div></section>`});
+ add('legal',{...t.legal,body:h=>`<section class="ph"><div class="w"><h1>${t.legal.title}</h1></div></section><section class="sec"><div class="w lg">${t.legal.b.map(b=>`<div><h2>${b[0]}</h2><p>${b[1].replace('@MAIL@',mail(t,h))}</p></div>`).join('')}</div></section>`});
+ return w;
+}
+const all=Object.assign({},...L.map(build));
+const f=L[0];all['404.html']=page(f,'nf',{title:f.nf.title,desc:f.nf.p,body:h=>`<section class="ph"><div class="w"><h1>${f.nf.h1}</h1><p class="lead">${f.nf.p}</p><div class="row"><a class="btn main" href="${h('home')}">${f.nf.c}</a></div></div></section>`});
+const day=new Date().toISOString().slice(0,10);
+all['sitemap.xml']='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+L.flatMap(t=>PAGES.map(p=>`<url><loc>${url(t.code,p)}</loc><lastmod>${day}</lastmod>${L.map(k=>`<xhtml:link rel="alternate" hreflang="${k.code}" href="${url(k.code,p)}"/>`).join('')}</url>`)).join('\n')+'\n</urlset>\n';
+all['robots.txt']=`User-agent: *\nAllow: /\nSitemap: ${BASE}sitemap.xml\n`;
+all['site.webmanifest']=JSON.stringify({name:'Quantum Vibe Consulting',short_name:'Quantum Vibe',start_url:'./index.html',display:'browser',background_color:'#0b1b3a',theme_color:'#0b1b3a',icons:[{src:'assets/icone-192.png',sizes:'192x192',type:'image/png'},{src:'assets/icone-512.png',sizes:'512x512',type:'image/png'}]},null,1);
+all['.nojekyll']='';
+all['_headers']="/*\n  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n";
+all['README.md']=`# Site Quantum Vibe Consulting
+
+Site statique en quatre langues (français, anglais, espagnol, arabe), sans traceur.
+
+- **Adresse e-mail affichée** : une seule ligne à modifier, dans \`contact.js\`.
+- Les textes sont dans \`source/content/\`, un fichier par langue. La mise en page est dans \`source/site.css\`, les interactions dans \`source/site.js\`.
+- Reconstruire les pages : \`cd source && OUT=.. node build.js\` (Node.js, sans dépendance), puis publier. \`contact.js\` n'est jamais écrasé.
+- Changer d'adresse web : \`BASE=https://exemple.fr/ OUT=.. node build.js\`.
+- \`_headers\` contient des réglages de sécurité lus par Cloudflare Pages. GitHub Pages les ignore.
+`;
+fs.mkdirSync(OUT+'/assets',{recursive:true});
+for(const[k,v]of Object.entries(all)){fs.mkdirSync(path.dirname(OUT+'/'+k),{recursive:true});fs.writeFileSync(OUT+'/'+k,v)}
+if(!fs.existsSync(OUT+'/contact.js'))fs.copyFileSync(__dirname+'/contact.js',OUT+'/contact.js');
+fs.copyFileSync(__dirname+'/site.js',OUT+'/assets/site.js');
+// Frise du parcours : [colonne de départ, durée en années], 2002 = colonne 1
+const bars=[[1,3],[3,3],[6,2],[7,5],[11,2],[12,14],[22,4]];
+fs.writeFileSync(OUT+'/assets/site.css',fs.readFileSync(__dirname+'/site.css','utf8')+bars.map((x,i)=>`.gantt .g${i}{grid-column:${x[0]}/span ${x[1]};grid-row:${i+1}}`).join('')+[2002,2008,2014,2020,2026].map(y=>`.gantt u[data-y="${y}"]{inset-inline-start:${((y-2002)/25*100).toFixed(1)}%}`).join('')+'\n');
+console.log(Object.keys(all).length,'fichiers');

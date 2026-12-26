@@ -1,0 +1,9 @@
+# Site Quantum Vibe Consulting
+
+Site statique en quatre langues (français, anglais, espagnol, arabe), sans traceur.
+
+- **Adresse e-mail affichée** : une seule ligne à modifier, dans `contact.js`.
+- Les textes sont dans `source/content/`, un fichier par langue. La mise en page est dans `source/site.css`, les interactions dans `source/site.js`.
+- Reconstruire les pages : `cd source && OUT=.. node build.js` (Node.js, sans dépendance), puis publier. `contact.js` n'est jamais écrasé.
+- Changer d'adresse web : `BASE=https://exemple.fr/ OUT=.. node build.js`.
+- `_headers` contient des réglages de sécurité lus par Cloudflare Pages. GitHub Pages les ignore.

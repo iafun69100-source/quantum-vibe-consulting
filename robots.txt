@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://iafun69100-source.github.io/quantum-vibe-consulting/sitemap.xml
