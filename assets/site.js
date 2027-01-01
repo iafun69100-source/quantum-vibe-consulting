@@ -17,6 +17,14 @@ ds.forEach(function(x){x.addEventListener('toggle',function(){if(x.open)ds.forEa
 d.addEventListener('click',function(e){ds.forEach(function(x){if(!x.contains(e.target))x.open=false})});
 d.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var o=ds.filter(function(x){return x.open})[0];if(o){o.open=false;$('summary',o).focus()}else if(nav.classList.contains('open')){menu(false);bg.focus()}});
 
+/* ancre reçue dans l'adresse : se replacer une fois les polices chargées, sauf si la personne a déjà bougé */
+if(location.hash.length>1)(function(){
+ var t=d.getElementById(location.hash.slice(1)),moved=false;if(!t)return;
+ ['wheel','touchstart','keydown','pointerdown'].forEach(function(n){addEventListener(n,function(){moved=true},{once:true,passive:true})});
+ function go(){if(!moved)t.scrollIntoView({behavior:'auto',block:'start'})}
+ addEventListener('load',function(){if(d.fonts)d.fonts.ready.then(function(){setTimeout(go,60)});else go()});
+})();
+
 /* liste des expertises */
 $$('.xp li').forEach(function(li,i,all){function on(){all.forEach(function(x){x.classList.toggle('on',x===li)})}li.addEventListener('mouseenter',on);li.addEventListener('focusin',on)});
 
@@ -111,6 +119,7 @@ var F=$('#cf');
 if(F)(function(){
  var st=$('#cs'),x=F.dataset,el=F.elements,s=new URLSearchParams(location.search).get('s');
  if(s&&$$('option',el.dom).some(function(o){return o.value===s}))el.dom.value=s;
+ var ph0=el.msg.placeholder;function hint(){var o=el.dom.options[el.dom.selectedIndex];el.msg.placeholder=o&&o.dataset.ph||ph0}el.dom.addEventListener('change',hint);hint();
  function bad(){
   var a=[[el.nom,el.nom.value.trim(),x.e1],[el.email,/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(el.email.value.trim()),x.e2],[el.dom,el.dom.value,x.e3],[el.msg,el.msg.value.trim().length>=10,x.e4]],e=a.filter(function(i){i[0].setAttribute('aria-invalid',!i[1]);return!i[1]});
   st.classList.toggle('bad',!!e.length);if(e.length){st.textContent=x.eh+' '+e.map(function(i){return i[2]}).join(' ');e[0][0].focus()}return e.length;

@@ -3,12 +3,14 @@ const fs=require('fs'),path=require('path');
 const BASE=process.env.BASE||'https://iafun69100-source.github.io/quantum-vibe-consulting/';
 const OUT=process.env.OUT||path.join(__dirname,'..','site');
 const L=['fr','en','es','ar'].map(l=>require('./content/'+l));
-const W=require('./content/realisations');
+const W=require('./content/realisations'),OF=require('./content/offres');
+L.forEach(t=>{t.of=OF[t.code];t.nav.offers=t.of.nav});
 const X=['radio','reseaux','cyber','ia','validation'];
 const TOOL={radio:'link',reseaux:'sub',cyber:'pw',ia:'auto',validation:'test'};
-const EN={home:'index',radio:'radio-frequency',reseaux:'telecom-networks',cyber:'cybersecurity',ia:'artificial-intelligence',validation:'validation-delivery',work:'work',path:'background',train:'training',tools:'tools',contact:'contact',legal:'legal'};
-const S={fr:{home:'index',radio:'radiofrequences',reseaux:'reseaux-telecoms',cyber:'cybersecurite',ia:'intelligence-artificielle',validation:'validation-pilotage',work:'realisations',path:'parcours',train:'formations',tools:'outils',contact:'contact',legal:'mentions-legales'},en:EN,ar:EN,
-es:{home:'index',radio:'radiofrecuencia',reseaux:'redes-telecomunicaciones',cyber:'ciberseguridad',ia:'inteligencia-artificial',validation:'validacion-gestion',work:'proyectos',path:'trayectoria',train:'formacion',tools:'herramientas',contact:'contacto',legal:'aviso-legal'}};
+const EN={home:'index',offers:'offers',radio:'radio-frequency',reseaux:'telecom-networks',cyber:'cybersecurity',ia:'artificial-intelligence',validation:'validation-delivery',work:'work',path:'background',train:'training',tools:'tools',contact:'contact',legal:'legal'};
+const S={fr:{home:'index',offers:'offres',radio:'radiofrequences',reseaux:'reseaux-telecoms',cyber:'cybersecurite',ia:'intelligence-artificielle',validation:'validation-pilotage',work:'realisations',path:'parcours',train:'formations',tools:'outils',contact:'contact',legal:'mentions-legales'},en:EN,ar:EN,
+es:{home:'index',offers:'ofertas',radio:'radiofrecuencia',reseaux:'redes-telecomunicaciones',cyber:'ciberseguridad',ia:'inteligencia-artificial',validation:'validacion-gestion',work:'proyectos',path:'trayectoria',train:'formacion',tools:'herramientas',contact:'contacto',legal:'aviso-legal'}};
+const WH=810;
 const PAGES=Object.keys(EN);
 const e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const file=(l,p)=>(l=='fr'?'':l+'/')+S[l][p]+'.html';
@@ -24,6 +26,7 @@ function page(t,p,o){
  const g=[{'@type':'WebPage',...(p=='nf'?{}:{'@id':url(l,p)}),name:o.title,description:o.desc,inLanguage:l,about:{'@id':BASE+'#org'}}];
  if(p=='home'||p=='contact')g.push(org,mo);if(p=='path')g.push(mo);
  if(X.includes(p))g.push({'@type':'Service',name:t.exp[p].nav,description:o.desc,provider:{'@type':'ProfessionalService','@id':BASE+'#org',name:'Quantum Vibe Consulting',url:BASE}});
+ if(p=='offers')g.push({'@type':'FAQPage',mainEntity:t.of.qa.map(x=>({'@type':'Question',name:x[0],acceptedAnswer:{'@type':'Answer',text:x[1]}}))});
  let out=`<!DOCTYPE html>
 <html lang="${l}" dir="${t.dir}">
 <head>
@@ -56,8 +59,10 @@ ${L.map(k=>`<link rel="alternate" hreflang="${k.code}" href="${url(k.code,p)}">`
 <a class="skip" href="#main">${t.ui.skip}</a>
 <header class="top"><div class="w bar">
 <a class="logo" href="${h('home')}"${cur('home')}><img src="${A}logo-clair.svg" alt="Quantum Vibe Consulting" width="182" height="56"></a>
+<a class="cta cta2" href="${h('contact')}">${t.nav.contact}</a>
 <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav" data-o="${t.ui.menu}" data-c="${t.ui.close}">${t.ui.menu}</button>
 <nav class="nav" id="nav" aria-label="${t.ui.menu}">
+<a href="${h('offers')}"${cur('offers')}>${t.nav.offers}</a>
 <details><summary>${t.nav.exp}</summary><div class="drop">${X.map(k=>`<a href="${h(k)}"${cur(k)}>${t.exp[k].nav}</a>`).join('')}</div></details>
 <a href="${h('work')}"${cur('work')}>${t.nav.work}</a>
 <a href="${h('path')}"${cur('path')}>${t.nav.path}</a>
@@ -73,10 +78,10 @@ ${o.body(h,A)}
 <div class="fg">
 <div><img src="${A}logo-clair.svg" alt="" width="247" height="76" loading="lazy"><p>${t.ui.rights}</p></div>
 <div><h2>${t.nav.exp}</h2><ul>${X.map(k=>`<li><a href="${h(k)}">${t.exp[k].nav}</a></li>`).join('')}</ul></div>
-<div><h2>${t.ui.site}</h2><ul>${['work','path','train','tools','contact'].map(k=>`<li><a href="${h(k)}">${t.nav[k]}</a></li>`).join('')}</ul></div>
+<div><h2>${t.ui.site}</h2><ul>${['offers','work','path','train','tools','contact'].map(k=>`<li><a href="${h(k)}">${t.nav[k]}</a></li>`).join('')}</ul></div>
 <div><h2>${t.nav.contact}</h2><ul><li data-mailbox hidden>${mail(t,h)}</li><li dir="ltr"${l=='ar'?' class="ra"':''}>12 chemin Maurice Ferréol<br>69120 Vaulx-en-Velin, France</li></ul></div>
 </div>
-<div class="base"><span dir="ltr">© 2026 Quantum Vibe Consulting, SAS, RCS Lyon 980 628 697</span><a href="${h('legal')}">${t.ui.legal}</a></div>
+<div class="base"><span dir="ltr">© 2023-2027 Quantum Vibe Consulting, SAS, RCS Lyon 980 628 697</span><a href="${h('legal')}">${t.ui.legal}</a></div>
 </div></footer>
 </body></html>`;
  if(l=='fr')out=out.replace(/>[^<]+</g,m=>m.replace(/ ([:;?!%»])/g,'\u00a0$1').replace(/« /g,'«\u00a0').replace(/(\d) (ans|dB|h|km|€)\b/g,'$1\u00a0$2'));
@@ -89,6 +94,9 @@ const pjPdf=(t,A,w)=>w.extrait?`<a class="btn main" href="${A}projets/${w.extrai
 const pjPage=(t,A,w)=>w.page?`<a class="btn main" href="${A.replace('assets/','')}${w.page}">${t.work.page}<span class="vh"> ${w[t.code].n}</span></a>`:'';
 const pjTag=(t,w)=>`<p class="etat ${w.etat}"><b>${t.work.st[w.etat]}</b><span>${w[t.code].k}</span></p>`;
 const pjCard=(t,h,A,w,go)=>`<li>${pjImg(t,A,w)}${pjTag(t,w)}<h3>${w[t.code].n}</h3><p>${w[t.code].p}</p>${go&&w.etat!='prep'?pjGo(t,h,w,'go'):''}</li>`;
+const ofId={services:'services',cours:'cours',jeu:'jeu',preuvalis:'preuvalis'};
+const ofRows=(t,u)=>`<ul class="offers">${OF.ids.map(([k,st])=>{const r=t.of.row[k];return `<li><a href="${u}#${ofId[k]}"><span class="et ${st}">${t.of.st[st]}</span><h3>${r[0]}</h3><p>${r[1]}</p><dl><div><dt>${t.of.who}</dt><dd>${r[3]}</dd></div><div><dt>${t.of.price}</dt><dd>${r[2]}</dd></div></dl><span class="more">${t.of.see}</span></a></li>`}).join('')}</ul>`;
+const steps=(t,c)=>`<ol class="${c}">${t.of.nx.map(s=>`<li><h3>${s[0]}</h3><p>${s[1]}</p></li>`).join('')}</ol>`;
 const pp=(t,id)=>`<button class="pp" type="button"${id?` id="${id}"`:''} hidden aria-pressed="false" aria-label="${t.ui.pause}" data-pause="${t.ui.pause}" data-play="${t.ui.play}">${icons}</button>`;
 const F=(n,l,v)=>`<label>${l}<input name="${n}" value="${v}" inputmode="${v[0]=='-'?'text':'decimal'}" dir="ltr" autocomplete="off"></label>`;
 const D=(k,l)=>`<div><dt>${l}</dt><dd data-o="${k}">–</dd></div>`;
@@ -108,18 +116,20 @@ function tool(t,k){
 function build(t){
  const l=t.code,H=t.home,w={},add=(p,o)=>w[file(l,p)]=page(t,p,o);
  add('home',{...H,body:(h,A)=>`<section class="hero">
-<div class="w hero-in"><h1>${H.h1}</h1><p class="lead">${H.lead}</p><div class="row"><a class="btn main" href="${h('contact')}">${t.ui.talk}</a><a class="btn" href="#expertises">${H.cta2}</a></div></div>
+<div class="w hero-in"><h1>${H.h1}</h1><p class="lead">${H.lead}</p><div class="row"><a class="btn main" href="${h('contact')}">${t.ui.talk}</a><a class="btn" href="${h('offers')}">${t.of.homeC}</a></div></div>
 <div class="stage"><img src="${A}radio.webp" alt="" width="1920" height="1080" fetchpriority="high"><canvas id="waves" aria-hidden="true"></canvas></div>
 <div class="meter"><div class="w"><div class="val"><span>${H.rx}</span><b id="rx">–</b></div><div class="val"><span>${H.dist}</span><b id="dist">–</b></div><div class="sigw"><div class="sig" aria-hidden="true"><i></i><i></i><i></i><i></i></div><b id="qual" data-q="${H.q.join('|')}"></b></div><p class="sim"><strong>${H.hint}</strong>${H.sim}</p>${pp(t,'hpp')}</div></div>
 </section>
 <section class="w"><ul class="figs">${H.figs.map(f=>`<li><b>${f[0]}</b><span>${f[1]}</span></li>`).join('')}</ul></section>
-<section class="sec mist" id="expertises"><div class="w"><h2>${H.expH}</h2><p class="lead">${H.expP}</p>
+<section class="sec mist" id="offres"><div class="w"><h2>${t.of.homeH}</h2><p class="lead">${t.of.homeP}</p>${ofRows(t,h('offers'))}</div></section>
+<section class="sec" id="expertises"><div class="w"><h2>${H.expH}</h2><p class="lead">${H.expP}</p>
 <ul class="xp">${X.map((k,i)=>`<li${i?'':' class="on"'}><a href="${h(k)}"><img src="${A}${k}-m.webp" alt="" width="960" height="540" loading="lazy"><h3>${t.exp[k].nav}</h3><p>${t.exp[k].short}</p></a></li>`).join('')}</ul></div></section>
 <section class="sec dark"><div class="w duo"><img src="${A}portrait.webp" alt="${H.fA}" width="900" height="1125" loading="lazy"><div><h2>${H.fH}</h2><div class="txt">${H.fP.map(x=>`<p>${x}</p>`).join('')}</div><div class="row"><a class="btn" href="${h('path')}">${H.fC}</a></div></div></div></section>
 <section class="sec"><div class="w"><h2>${H.stH}</h2><ol class="three">${H.steps.map(s=>`<li><h3>${s[0]}</h3><p>${s[1]}</p></li>`).join('')}</ol></div></section>
 <section class="sec mist"><div class="w split"><div><h2>${H.tH}</h2><p class="lead">${H.tP}</p><div class="row"><a class="btn" href="${h('tools')}">${H.tC}</a></div></div><ul class="toolist">${X.map(k=>`<li><a href="${h('tools','#'+TOOL[k])}">${t.tools[TOOL[k]].h}</a></li>`).join('')}</ul></div></section>
 <section class="sec"><div class="w"><h2>${H.mH}</h2><p class="lead">${H.mP}</p><ul class="cards">${W.filter(w=>w.accueil).map(w=>pjCard(t,h,A,w,w.lien)).join('')}</ul><div class="row"><a class="btn" href="${h('work')}">${H.mC}</a></div></div></section>
 ${end(t,h,A)}`});
+ const Z=t.work;
  X.forEach(k=>{const c=t.exp[k],s=t.sec,T=TOOL[k];add(k,{...c,body:(h,A)=>`<section class="ph media"><div class="w"><h1>${c.h1}</h1><p class="lead">${c.lead}</p><div class="row"><a class="btn main" href="${h('contact','?s='+k)}">${t.ui.talk}</a></div></div><div class="bg"><img src="${A}${k}.webp" alt="" width="1920" height="1080" fetchpriority="high"><video muted loop playsinline preload="none" poster="${A}${k}.webp" aria-hidden="true" tabindex="-1"><source src="${A}${k}.mp4" type="video/mp4"></video></div>${pp(t)}</section>
 <section class="sec"><div class="w"><h2>${s.do}</h2><ul class="list">${c.do.map(d=>`<li><h3>${d[0]}</h3><p>${d[1]}</p></li>`).join('')}</ul></div></section>
 <section class="sec mist"><div class="w"><h2>${s.when}</h2><dl class="qa">${c.when.map(d=>`<div><dt>${d[0]}</dt><dd>${d[1]}</dd></div>`).join('')}</dl></div></section>
@@ -127,7 +137,19 @@ ${end(t,h,A)}`});
 <section class="sec mist"><div class="w"><h2>${s.tool}</h2><p class="lead">${t.tools[T].h}. ${t.tools[T].p}</p>${tool(t,T)}</div></section>
 <section class="sec"><div class="w"><h2>${t.ui.others}</h2><ul class="next">${X.filter(q=>q!=k).map(q=>`<li><a href="${h(q)}">${t.exp[q].nav}</a></li>`).join('')}</ul></div></section>
 ${end(t,h,A)}`})});
- const Z=t.work;
+ const Q=t.of,lune=W.find(w=>w.id=='lune').lien;
+ const box=(t,f)=>`<dl class="pr">${f.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>`;
+ const IMG={cours:['wifi-cours.webp',WH],jeu:['affaire.webp',900],preuvalis:['preuvalis.webp',900]};
+ add('offers',{...Q,body:(h,A)=>`<section class="ph court"><div class="w"><h1>${Q.h1}</h1><p class="lead">${Q.lead}</p></div></section>
+<section class="ofs"><div class="w">${ofRows(t,'')}</div></section>
+<section class="sec" id="services"><div class="w"><h2>${Q.sH}</h2><p class="lead">${Q.sP}</p>
+<p class="lan"><b>${Q.lan[0]}</b><span>${Q.lan[1]}</span></p>
+${Q.serv.map(x=>`<article class="sv" id="${x.s}"><div><h3>${x.n}</h3><p class="lead">${x.p}</p><div class="row"><a class="btn main" href="${h('contact','?s='+x.s)}">${x.c}</a></div>${x.ex?`<a class="go" href="${lune}" target="_blank" rel="noopener">${x.ex}<span class="vh"> (${Z.tab})</span></a>`:`<a class="go" href="${h(x.exp)}">${Q.gE}${l=='fr'?' : ':': '}${t.exp[x.exp].nav}</a>`}</div><div><h4>${Q.get}</h4><ul class="ck">${x.r.map(y=>`<li>${y}</li>`).join('')}</ul><h4>${Q.scope}<span>${Q.quote}</span></h4><dl class="fo">${x.f.map(y=>`<div><dt>${y[0]}</dt><dd>${y[1]}</dd><dd class="eur">${y[2].replace(/ (?=€|HT)/g,'\u00a0')}</dd></div>`).join('')}</dl><details class="lim"><summary>${Q.lim}</summary><p>${x.l}</p></details></div></article>`).join('')}</div></section>
+${OF.ids.slice(1).map(([k,st],i)=>{const x=Q.prod[k],g=IMG[k],b=k=='jeu'?[A+'projets/affaire-17h52-extrait.pdf',' target="_blank" rel="noopener"']:k=='preuvalis'?[A.replace('assets/','')+'preuvalis/index.html','']:0;return `<section class="sec${i%2?'':' mist'}" id="${k}"><div class="w pj${i%2?' inv':''}"><img src="${A}projets/${g[0]}" alt="${e(x.a)}" width="1440" height="${g[1]}" loading="lazy"><div><p class="etat ${st}"><b>${Q.st[st]}</b><span>${x.k}</span></p><h2>${Q.row[k][0]}</h2><p class="lead">${x.p}</p><ul>${x.r.map(y=>`<li>${y}</li>`).join('')}</ul>${box(t,x.pr)}<p class="fine">${x.note}</p><div class="row"><a class="btn main" href="${h('contact','?s='+k)}">${x.c}</a>${b?`<a class="btn" href="${b[0]}"${b[1]}>${x.b}${b[1]?`<span class="vh"> (${Z.tab})</span>`:''}</a>`:''}</div></div></div></section>`}).join('')}
+<section class="sec"><div class="w split t"><h2>${Q.qH}</h2><div class="faq">${Q.qa.map(x=>`<details><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join('')}</div></div></section>
+<section class="sec mist"><div class="w"><h2>${Q.nH}</h2>${steps(t,'three')}</div></section>
+${end(t,h,A)}`});
+
  add('work',{...Z,body:(h,A)=>`<section class="ph"><div class="w"><h1>${Z.h1}</h1><p class="lead">${Z.lead}</p></div></section>
 <section class="sec"><div class="w pjs">${W.filter(w=>w.grand).map(w=>{const c=w[l];return `<article class="pj" id="${w.id}">${pjImg(t,A,w)}<div>${pjTag(t,w)}<h2>${c.n}</h2><p class="lead">${c.p}</p><ul>${c.f.map(x=>`<li>${x}</li>`).join('')}</ul><div class="row">${pjPage(t,A,w)}${pjPdf(t,A,w)}${pjGo(t,h,w,'btn'+(w.lien?' main':''))}</div></div></article>`}).join('')}</div></section>
 <section class="sec mist"><div class="w"><h2>${Z.more}</h2><ul class="cards">${W.filter(w=>!w.grand).map(w=>pjCard(t,h,A,w,true)).join('')}</ul></div></section>
@@ -150,10 +172,10 @@ ${end(t,h,A)}`});
 ${end(t,h,A)}`});
  const C=t.contact,I=(n,lab,h,c='')=>`<div class="lab ${c}"><label for="${n}">${lab}</label>${h}</div>`;
  add('contact',{...C,body:(h,A)=>`<section class="ph"><div class="w"><h1>${C.h1}</h1><p class="lead">${C.lead}</p></div></section>
-<section class="sec"><div class="w ct"><dl><div data-mailbox hidden><dt>${C.mail}</dt><dd>${mail(t,h)}</dd></div><div><dt>${C.addr}</dt><dd dir="ltr"${l=='ar'?' class="ra"':''}>12 chemin Maurice Ferréol<br>69120 Vaulx-en-Velin, France</dd></div></dl>
+<section class="sec"><div class="w ct"><dl><div data-mailbox hidden><dt>${C.mail}</dt><dd>${mail(t,h)}</dd></div><div><dt>${C.addr}</dt><dd dir="ltr"${l=='ar'?' class="ra"':''}>12 chemin Maurice Ferréol<br>69120 Vaulx-en-Velin, France</dd></div><div class="nx"><dt>${t.of.nH}</dt><dd>${steps(t,'nxl')}</dd></div></dl>
 <form class="cform" id="cf" novalidate data-subj="${e(C.subj)}" data-ok="${e(C.ok)}" data-cp="${e(C.copied)}" data-eh="${e(C.errH)}" data-e1="${e(C.e1)}" data-e2="${e(C.e2)}" data-e3="${e(C.e3)}" data-e4="${e(C.e4)}">
 ${I('nom',C.name,'<input id="nom" name="nom" maxlength="100" autocomplete="name" required>')}${I('org',C.org,'<input id="org" name="org" maxlength="120" autocomplete="organization">')}
-${I('email',C.email,'<input id="email" name="email" type="email" maxlength="160" autocomplete="email" dir="ltr" required>')}${I('dom',C.dom,`<select id="dom" name="dom" required><option value="">${C.pick}</option>${X.map(k=>`<option value="${k}">${t.exp[k].nav}</option>`).join('')}<option value="formation">${C.formation}</option><option value="autre">${C.other}</option></select>`)}
+${I('email',C.email,'<input id="email" name="email" type="email" maxlength="160" autocomplete="email" dir="ltr" required>')}${I('dom',C.dom,`<select id="dom" name="dom" required><option value="">${C.pick}</option><optgroup label="${t.of.gO}">${t.of.serv.map(x=>`<option value="${x.s}" data-ph="${e(x.ph)}">${x.n}</option>`).join('')}${['cours','jeu','preuvalis'].map(k=>`<option value="${k}" data-ph="${e(t.of.prod[k].ph)}">${t.of.row[k][0]}</option>`).join('')}</optgroup><optgroup label="${t.of.gE}">${X.map(k=>`<option value="${k}">${t.exp[k].nav}</option>`).join('')}</optgroup><option value="formation">${C.formation}</option><option value="autre">${C.other}</option></select>`)}
 ${I('msg',C.msg,`<textarea id="msg" name="msg" maxlength="1500" placeholder="${e(C.ph)}" required></textarea>`,'full')}
 <div class="row flat full"><button class="btn main" type="submit">${C.send}</button><button class="btn" type="button" id="cc">${C.cp}</button></div>
 <p class="msg full" id="cs" role="status"></p><p class="fine full">${C.note}</p></form></div></section>`});
@@ -173,7 +195,7 @@ all['README.md']=`# Site Quantum Vibe Consulting
 Site statique en quatre langues (français, anglais, espagnol, arabe), sans traceur.
 
 - **Adresse e-mail affichée** : une seule ligne à modifier, dans \`contact.js\`.
-- Les textes sont dans \`source/content/\`, un fichier par langue. Les réalisations (page et accueil) sont dans \`source/content/realisations.js\` : un bloc par projet, une image dans \`assets/projets/\`. La mise en page est dans \`source/site.css\`, les interactions dans \`source/site.js\`.
+- Les textes sont dans \`source/content/\`, un fichier par langue. Les réalisations (page et accueil) sont dans \`source/content/realisations.js\` : un bloc par projet, une image dans \`assets/projets/\`. Les offres et leurs prix sont dans \`source/content/offres.js\`. La mise en page est dans \`source/site.css\`, les interactions dans \`source/site.js\`.
 - Reconstruire les pages : \`cd source && OUT=.. node build.js\` (Node.js, sans dépendance), puis publier. \`contact.js\` n'est jamais écrasé.
 - Changer d'adresse web : \`BASE=https://exemple.fr/ OUT=.. node build.js\`.
 - \`_headers\` contient des réglages de sécurité lus par Cloudflare Pages. GitHub Pages les ignore.
