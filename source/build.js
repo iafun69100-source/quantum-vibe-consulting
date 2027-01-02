@@ -3,14 +3,14 @@ const fs=require('fs'),path=require('path');
 const BASE=process.env.BASE||'https://iafun69100-source.github.io/quantum-vibe-consulting/';
 const OUT=process.env.OUT||path.join(__dirname,'..','site');
 const L=['fr','en','es','ar'].map(l=>require('./content/'+l));
-const W=require('./content/realisations'),OF=require('./content/offres');
-L.forEach(t=>{t.of=OF[t.code];t.nav.offers=t.of.nav});
+const W=require('./content/realisations'),OF=require('./content/offres'),SC=require('./content/scenes');
+L.forEach(t=>{t.of=OF[t.code];t.nav.offers=t.of.nav;t.sc=SC[t.code]});
 const X=['radio','reseaux','cyber','ia','validation'];
 const TOOL={radio:'link',reseaux:'sub',cyber:'pw',ia:'auto',validation:'test'};
 const EN={home:'index',offers:'offers',radio:'radio-frequency',reseaux:'telecom-networks',cyber:'cybersecurity',ia:'artificial-intelligence',validation:'validation-delivery',work:'work',path:'background',train:'training',tools:'tools',contact:'contact',legal:'legal'};
 const S={fr:{home:'index',offers:'offres',radio:'radiofrequences',reseaux:'reseaux-telecoms',cyber:'cybersecurite',ia:'intelligence-artificielle',validation:'validation-pilotage',work:'realisations',path:'parcours',train:'formations',tools:'outils',contact:'contact',legal:'mentions-legales'},en:EN,ar:EN,
 es:{home:'index',offers:'ofertas',radio:'radiofrecuencia',reseaux:'redes-telecomunicaciones',cyber:'ciberseguridad',ia:'inteligencia-artificial',validation:'validacion-gestion',work:'proyectos',path:'trayectoria',train:'formacion',tools:'herramientas',contact:'contacto',legal:'aviso-legal'}};
-const WH=810;
+const WH=810,VOY=['carte','telephone','voiture','faisceau','monde','metro','ia'];
 const PAGES=Object.keys(EN);
 const e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const file=(l,p)=>(l=='fr'?'':l+'/')+S[l][p]+'.html';
@@ -122,9 +122,10 @@ function build(t){
 </section>
 <section class="w"><ul class="figs">${H.figs.map(f=>`<li><b>${f[0]}</b><span>${f[1]}</span></li>`).join('')}</ul></section>
 <section class="sec mist" id="offres"><div class="w"><h2>${t.of.homeH}</h2><p class="lead">${t.of.homeP}</p>${ofRows(t,h('offers'))}</div></section>
-<section class="sec" id="expertises"><div class="w"><h2>${H.expH}</h2><p class="lead">${H.expP}</p>
-<ul class="xp">${X.map((k,i)=>`<li${i?'':' class="on"'}><a href="${h(k)}"><img src="${A}${k}-m.webp" alt="" width="960" height="540" loading="lazy"><h3>${t.exp[k].nav}</h3><p>${t.exp[k].short}</p></a></li>`).join('')}</ul></div></section>
-<section class="sec dark"><div class="w duo"><img src="${A}portrait.webp" alt="${H.fA}" width="900" height="1125" loading="lazy"><div><h2>${H.fH}</h2><div class="txt">${H.fP.map(x=>`<p>${x}</p>`).join('')}</div><div class="row"><a class="btn" href="${h('path')}">${H.fC}</a></div></div></div></section>
+<section class="sec dark d3" id="expertises"><div class="w"><h2>${t.sc.h}</h2><p class="lead">${t.sc.p}</p>
+<div class="d3g"><div class="d3v"><img src="${A}3d/stop-0.webp" alt="${t.sc.v}" width="1200" height="900" loading="lazy"><canvas aria-hidden="true" hidden></canvas><p class="fine" hidden>${t.sc.hint}</p>${pp(t)}</div>
+<ul class="d3l">${X.map((k,i)=>`<li${i?'':' class="on"'}><h3><button type="button" aria-expanded="true" aria-controls="d3-${k}">${t.exp[k].nav}</button></h3><div id="d3-${k}"><p>${t.exp[k].short}</p><p class="vu">${t.sc.s[i]}</p><a class="go" href="${h(k)}">${t.sc.see}<span class="vh"> (${t.exp[k].nav})</span></a></div></li>`).join('')}</ul></div></div></section>
+<section class="sec mist"><div class="w duo"><img src="${A}portrait.webp" alt="${H.fA}" width="900" height="1125" loading="lazy"><div><h2>${H.fH}</h2><div class="txt">${H.fP.map(x=>`<p>${x}</p>`).join('')}</div><div class="row"><a class="btn" href="${h('path')}">${H.fC}</a></div></div></div></section>
 <section class="sec"><div class="w"><h2>${H.stH}</h2><ol class="three">${H.steps.map(s=>`<li><h3>${s[0]}</h3><p>${s[1]}</p></li>`).join('')}</ol></div></section>
 <section class="sec mist"><div class="w split"><div><h2>${H.tH}</h2><p class="lead">${H.tP}</p><div class="row"><a class="btn" href="${h('tools')}">${H.tC}</a></div></div><ul class="toolist">${X.map(k=>`<li><a href="${h('tools','#'+TOOL[k])}">${t.tools[TOOL[k]].h}</a></li>`).join('')}</ul></div></section>
 <section class="sec"><div class="w"><h2>${H.mH}</h2><p class="lead">${H.mP}</p><ul class="cards">${W.filter(w=>w.accueil).map(w=>pjCard(t,h,A,w,w.lien)).join('')}</ul><div class="row"><a class="btn" href="${h('work')}">${H.mC}</a></div></div></section>
@@ -156,9 +157,9 @@ ${end(t,h,A)}`});
 ${end(t,h,A)}`});
  const P=t.path;
  add('path',{...P,body:(h,A)=>`<section class="ph"><div class="w phf"><div><h1>${P.h1}</h1><p class="lead">${P.lead}</p><div class="row"><a class="btn main" href="${h('contact')}">${t.ui.talk}</a></div></div><div class="pic"><img src="${A}portrait.webp" alt="${H.fA}" width="900" height="1125"></div></div></section>
-<section class="sec"><div class="w"><h2>${P.tlH}</h2><div class="gantt" aria-hidden="true">${[2002,2008,2014,2020,2026].map(y=>`<u data-y="${y}">${y}</u>`).join('')}${P.tl.map((x,i)=>`<i class="g${i}${i==6?' o':i==5?' n':''}">${x[1]}</i>`).join('')}</div>
-<ol class="tl">${P.tl.map(x=>`<li><b>${x[0]}</b><h3>${x[1]}<span>${x[2]}</span></h3><p>${x[3]}</p></li>`).join('')}</ol></div></section>
-<section class="sec dark"><div class="w"><h2>${P.skH}</h2><ul class="six">${P.sk.map(x=>`<li><h3>${x[0]}</h3><p>${x[1]}</p></li>`).join('')}</ul></div></section>
+<section class="sec dark voy"><div class="w"><div class="voyh"><h2>${t.sc.tl}</h2>${pp(t)}</div>
+<ol class="tl">${P.tl.map((x,i)=>`<li><video muted loop playsinline preload="none" poster="${A}parcours/${VOY[i]}.webp" width="720" height="720" role="img" aria-label="${t.sc.a[i]}" tabindex="-1"><source src="${A}parcours/${VOY[i]}.mp4" type="video/mp4"></video><div><b>${x[0]}</b><h3>${x[1]}<span>${x[2]}</span></h3><p>${x[3]}</p></div></li>`).join('')}</ol></div></section>
+<section class="sec mist"><div class="w"><h2>${P.skH}</h2><ul class="six">${P.sk.map(x=>`<li><h3>${x[0]}</h3><p>${x[1]}</p></li>`).join('')}</ul></div></section>
 <section class="sec"><div class="w split t"><h2>${P.eduH}</h2><ul class="edu">${P.edu.map(x=>`<li>${x}</li>`).join('')}</ul></div></section>
 ${end(t,h,A)}`});
  const R=t.train;
@@ -204,7 +205,5 @@ fs.mkdirSync(OUT+'/assets',{recursive:true});
 for(const[k,v]of Object.entries(all)){fs.mkdirSync(path.dirname(OUT+'/'+k),{recursive:true});fs.writeFileSync(OUT+'/'+k,v)}
 if(!fs.existsSync(OUT+'/contact.js'))fs.copyFileSync(__dirname+'/contact.js',OUT+'/contact.js');
 fs.copyFileSync(__dirname+'/site.js',OUT+'/assets/site.js');
-// Frise du parcours : [colonne de départ, durée en années], 2002 = colonne 1
-const bars=[[1,3],[3,3],[6,2],[7,5],[11,2],[12,14],[22,4]];
-fs.writeFileSync(OUT+'/assets/site.css',fs.readFileSync(__dirname+'/site.css','utf8')+bars.map((x,i)=>`.gantt .g${i}{grid-column:${x[0]}/span ${x[1]};grid-row:${i+1}}`).join('')+[2002,2008,2014,2020,2026].map(y=>`.gantt u[data-y="${y}"]{inset-inline-start:${((y-2002)/25*100).toFixed(1)}%}`).join('')+'\n');
+fs.copyFileSync(__dirname+'/site.css',OUT+'/assets/site.css');
 console.log(Object.keys(all).length,'fichiers');

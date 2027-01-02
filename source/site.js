@@ -1,6 +1,7 @@
 (function(){
 'use strict';
 var d=document,$=function(s,r){return(r||d).querySelector(s)},$$=function(s,r){return[].slice.call((r||d).querySelectorAll(s))};
+var here=d.currentScript&&d.currentScript.src||'';
 var html=d.documentElement,rtl=html.dir==='rtl',lang=html.lang,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TO=(window.QVC_CONTACT||'').trim();
 function nf(n,k){return new Intl.NumberFormat(lang==='ar'?'ar-MA-u-nu-latn':lang,{maximumFractionDigits:k||0,minimumFractionDigits:k||0}).format(n).replace('-','−')}
 function ltr(s){return'\u2066'+s+'\u2069'}
@@ -25,17 +26,48 @@ if(location.hash.length>1)(function(){
  addEventListener('load',function(){if(d.fonts)d.fonts.ready.then(function(){setTimeout(go,60)});else go()});
 })();
 
-/* liste des expertises */
-$$('.xp li').forEach(function(li,i,all){function on(){all.forEach(function(x){x.classList.toggle('on',x===li)})}li.addEventListener('mouseenter',on);li.addEventListener('focusin',on)});
-
 function label(b,off){b.setAttribute('aria-pressed',off);b.setAttribute('aria-label',off?b.dataset.play:b.dataset.pause)}
 
 /* vidéos d'en-tête */
-$$('video').forEach(function(v){
+$$('.ph video').forEach(function(v){
  var b=$('.pp',v.closest('.ph')),off=calm;
  function run(){if(off)v.pause();else{var p=v.play();if(p)p.catch(function(){if(v.paused&&!d.hidden){off=true;label(b,true)}})}label(b,off)}
  b.hidden=false;b.addEventListener('click',function(){off=!off;run()});run();
 });
+
+/* accueil : scène 3D des expertises. L'image fixe reste en place si la 3D n'est pas disponible. */
+var d3=$('.d3v');
+if(d3)(function(){
+ var img=$('img',d3),c=$('canvas',d3),hint=$('.fine',d3),b=$('.pp',d3),lis=$$('.d3l li'),sc=null,cur=0,off=calm,seen=false,auto=!calm,timer=0,asked=false,co=navigator.connection,A=here.replace(/site\.js.*$/,'');
+ function pick(i,first){cur=i;lis.forEach(function(l,k){var o=k===i;l.classList.toggle('on',o);$('button',l).setAttribute('aria-expanded',o);$('div',l).hidden=!o});if(!first||i)img.src=A+'3d/stop-'+i+'.webp';if(sc)sc.go(i)}
+ function plan(){clearTimeout(timer);if(auto&&!off&&seen&&sc)timer=setTimeout(function(){pick((cur+1)%lis.length);plan()},9000)}
+ function run(){if(sc)sc.setRunning(seen&&!d.hidden&&!off);plan()}
+ lis.forEach(function(l,i){$('button',l).addEventListener('click',function(){auto=false;pick(i);run()})});
+ pick(0,true);
+ function mount(){
+  try{sc=window.QVCScene.create({canvas:c,calm:calm,rtl:rtl,onReady:function(){d3.classList.add('live')},onLost:function(){d3.classList.remove('live')},onRestored:function(){d3.classList.add('live')}})}catch(e){sc=null;c.hidden=true;return}
+  hint.hidden=calm;if(!calm){b.hidden=false;label(b,off);b.addEventListener('click',function(){off=!off;label(b,off);run()})}
+  c.addEventListener('pointerdown',function(){auto=false;plan()});
+  new ResizeObserver(function(){sc.resize()}).observe(c);sc.go(cur);run();
+ }
+ function load(){if(asked||!A||co&&co.saveData)return;asked=true;c.hidden=false;var s=d.createElement('script');s.src=A+'scene.js';s.onload=mount;d.head.appendChild(s)}
+ if(!window.IntersectionObserver)return;
+ var o=new IntersectionObserver(function(e){if(e[e.length-1].isIntersecting){o.disconnect();load()}},{rootMargin:'500px'});o.observe(d3);
+ new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;run()}).observe(d3);
+ d.addEventListener('visibilitychange',run);
+})();
+
+/* parcours : les scènes jouent quand on les voit, le trait suit la lecture */
+var voy=$('.voy');
+if(voy)(function(){
+ var b=$('.pp',voy),off=calm,tl=$('.tl',voy),vs=$$('video',voy),q=0;
+ function play(v){if(off||!v.seen)v.pause();else{var p=v.play();if(p)p.catch(function(){})}}
+ var o=new IntersectionObserver(function(es){es.forEach(function(e){e.target.seen=e.isIntersecting;if(e.isIntersecting)e.target.closest('li').classList.add('on');play(e.target)})},{threshold:.35});
+ vs.forEach(function(v){o.observe(v)});
+ b.hidden=false;label(b,off);b.addEventListener('click',function(){off=!off;label(b,off);vs.forEach(play)});
+ function prog(){q=0;var r=tl.getBoundingClientRect();tl.style.setProperty('--p',Math.max(0,Math.min(1,(innerHeight*.6-r.top)/r.height)).toFixed(4))}
+ function ask(){if(!q)q=requestAnimationFrame(prog)}addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);prog();
+})();
 
 /* accueil : modèle radio en espace libre. 1 px = 2,2 m, 5 GHz, PIRE 30 dBm */
 var cv=$('#waves');
