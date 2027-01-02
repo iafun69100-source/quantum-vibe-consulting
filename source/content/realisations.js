@@ -2,6 +2,7 @@
 // etat : live (en ligne), soon (bientôt disponible), trial (en version d'essai), prep (en préparation). lien : adresse publique, sinon un bouton de démonstration s'affiche.
 // grand : true = grande présentation, sinon carte. parLangue : une capture par langue (<id>-fr.webp, etc.). accueil : true = aussi sur la page d'accueil.
 // page : page de présentation gardée dans le site (dossier à la racine, écrit à la main, en français).
+// chaine : true = chaîne YouTube, affichée dans la section des chaînes.
 // extrait : nom d'un PDF gratuit placé dans assets/projets/. sujet : sujet présélectionné dans le formulaire (ia par défaut).
 module.exports=[
 {id:'lune',etat:'live',lien:'https://iafun69100-source.github.io/lune-de-desert/',grand:true,parLangue:true,accueil:true,
@@ -40,19 +41,34 @@ module.exports=[
  en:{n:'The guests’ investigation',k:'Offline software',p:'For a wedding or a birthday. Memories of the couple or the person being celebrated become a printable mystery that each table solves between courses. The software is in French.',f:['Six personalised puzzles','Three colour styles','Texts and photo stay on the computer'],a:'Covers and a puzzle page from two sample booklets, for a wedding and a birthday (in French)'},
  es:{n:'La investigación de los invitados',k:'Programa sin conexión',p:'Para una boda o un cumpleaños. Los recuerdos de la pareja o de la persona homenajeada se convierten en un misterio para imprimir, que cada mesa resuelve entre plato y plato. El programa está en francés.',f:['Seis enigmas personalizados','Tres estilos de color','Los textos y la foto se quedan en el ordenador'],a:'Portadas y página de enigmas de dos cuadernillos de ejemplo, para una boda y un cumpleaños (en francés)'},
  ar:{n:'تحقيق المدعوين',k:'برنامج يعمل دون اتصال',p:'لحفل زفاف أو عيد ميلاد. تتحول ذكريات الزوجين أو صاحب المناسبة إلى تحقيق للطباعة تحله كل طاولة بين طبقين. البرنامج بالفرنسية.',f:['ستة ألغاز مخصصة','ثلاثة أنماط من الألوان','تبقى النصوص والصورة على الحاسوب'],a:'غلافان وصفحة ألغاز من كتيبين نموذجيين لحفل زفاف وعيد ميلاد (بالفرنسية)'}},
-{id:'fivebars',etat:'live',lien:'https://www.youtube.com/@FiveBarsTech',
+{id:'fivebars',etat:'live',chaine:true,lien:'https://www.youtube.com/@FiveBarsTech',
  fr:{n:'Five Bars Tech',k:'Chaîne YouTube',p:'Notre chaîne en anglais, qui explique la technologie et la cybersécurité à tout le monde.',a:'Miniature d’une vidéo de Five Bars Tech sur les faux appels de banque'},
  en:{n:'Five Bars Tech',k:'YouTube channel',p:'Our channel in English, explaining technology and cybersecurity to everyone.',a:'Thumbnail of a Five Bars Tech video about fake bank calls'},
  es:{n:'Five Bars Tech',k:'Canal de YouTube',p:'Nuestro canal en inglés, que explica la tecnología y la ciberseguridad a todo el mundo.',a:'Miniatura de un vídeo de Five Bars Tech sobre falsas llamadas del banco'},
  ar:{n:'Five Bars Tech',k:'قناة على YouTube',p:'قناتنا باللغة الإنجليزية، تشرح التكنولوجيا والأمن السيبراني للجميع.',a:'صورة مصغرة لفيديو من Five Bars Tech عن مكالمات البنك المزيفة'}},
+{id:'latech',etat:'live',chaine:true,lien:'https://www.youtube.com/@LaTech5sur5',
+ fr:{n:'La Tech 5 sur 5',k:'Chaîne en français',p:'La même exigence en français : réseaux, téléphones, cybersécurité, et la fabrication de nos vidéos avec l’IA, prix compris.',a:'Miniature de La Tech 5 sur 5 : un bébé dragon doré devant un livre ouvert'},
+ en:{n:'La Tech 5 sur 5',k:'Channel in French',p:'The same standard in French: networks, phones, cybersecurity, and how we make our videos with AI, prices included.',a:'La Tech 5 sur 5 thumbnail: a golden baby dragon in front of an open book (in French)'},
+ es:{n:'La Tech 5 sur 5',k:'Canal en francés',p:'La misma exigencia en francés: redes, teléfonos, ciberseguridad y cómo hacemos nuestros vídeos con IA, precios incluidos.',a:'Miniatura de La Tech 5 sur 5: un bebé dragón dorado ante un libro abierto (en francés)'},
+ ar:{n:'La Tech 5 sur 5',k:'قناة بالفرنسية',p:'المستوى نفسه بالفرنسية: الشبكات والهواتف والأمن السيبراني وطريقة صنع فيديوهاتنا بالذكاء الاصطناعي مع الأسعار.',a:'صورة مصغرة من La Tech 5 sur 5: تنين صغير ذهبي أمام كتاب مفتوح (بالفرنسية)'}},
+{id:'tijarway',etat:'live',chaine:true,lien:'https://www.youtube.com/@Tijarway',
+ fr:{n:'Tijarway',k:'Français, anglais et arabe',p:'Le commerce en ligne halal expliqué avec des cas concrets. Chaque vidéo sort en trois langues, avec une voix dans chacune.',a:'Bannière de la chaîne Tijarway'},
+ en:{n:'Tijarway',k:'French, English and Arabic',p:'Halal e-commerce explained with concrete cases. Each video comes out in three languages, with a voice in each one.',a:'Banner of the Tijarway channel'},
+ es:{n:'Tijarway',k:'Francés, inglés y árabe',p:'El comercio en línea halal explicado con casos concretos. Cada vídeo sale en tres idiomas, con una voz en cada uno.',a:'Cabecera del canal Tijarway'},
+ ar:{n:'Tijarway',k:'بالفرنسية والإنجليزية والعربية',p:'التجارة الإلكترونية الحلال مشروحة بحالات ملموسة. يصدر كل فيديو بثلاث لغات وبصوت لكل لغة.',a:'لافتة قناة Tijarway'}},
+{id:'midnight',etat:'soon',chaine:true,lien:'https://www.youtube.com/@MidnightBingeFilms',
+ fr:{n:'Midnight Binge Films',k:'Série en anglais',p:'Une série d’action et de fantastique écrite, tournée et montée avec l’IA. La chaîne est ouverte, le premier épisode est en production.',a:'Bannière de Midnight Binge Films : une silhouette face à une ville la nuit'},
+ en:{n:'Midnight Binge Films',k:'Series in English',p:'An action and fantasy series written, shot and edited with AI. The channel is open and the first episode is in production.',a:'Midnight Binge Films banner: a silhouette facing a city at night'},
+ es:{n:'Midnight Binge Films',k:'Serie en inglés',p:'Una serie de acción y fantasía escrita, rodada y montada con IA. El canal está abierto y el primer episodio está en producción.',a:'Cabecera de Midnight Binge Films: una silueta ante una ciudad de noche'},
+ ar:{n:'Midnight Binge Films',k:'مسلسل بالإنجليزية',p:'مسلسل حركة وخيال يُكتب ويُصوَّر ويُركَّب بالذكاء الاصطناعي. القناة مفتوحة والحلقة الأولى قيد الإنتاج.',a:'لافتة Midnight Binge Films: ظل رجل أمام مدينة ليلًا'}},
 {id:'menus',etat:'prep',
  fr:{n:'Menus de la semaine',k:'Application mobile',p:'Le dîner du soir prépare le déjeuner du lendemain. Allergies et interdits respectés, liste de courses faite, tout reste sur le téléphone.',a:'Deux écrans de l’application : la semaine de repas et le repas du soir'},
  en:{n:'Weekly menus',k:'Mobile app',p:'Tonight’s dinner prepares tomorrow’s lunch. Allergies and restrictions respected, shopping list done, everything stays on the phone.',a:'Two screens of the app: the week of meals and tonight’s meal (in French)'},
  es:{n:'Menús de la semana',k:'Aplicación móvil',p:'La cena de hoy prepara la comida de mañana. Alergias y restricciones respetadas, lista de la compra hecha y todo se queda en el teléfono.',a:'Dos pantallas de la aplicación: la semana de comidas y la cena de hoy (en francés)'},
  ar:{n:'قوائم الأسبوع',k:'تطبيق للهاتف',p:'عشاء الليلة يحضّر غداء الغد. مع احترام الحساسية والممنوعات وإعداد قائمة المشتريات، ويبقى كل شيء على الهاتف.',a:'شاشتان من التطبيق: وجبات الأسبوع ووجبة المساء (بالفرنسية)'}},
 {id:'cours',etat:'prep',
- fr:{n:'Le cours Wi-Fi et cybersécurité',k:'Formation',p:'Une formation en anglais, en 12 chapitres : le Wi-Fi moderne et sa sécurité avec des mots simples et des sources publiques.',a:'Première page du cours Wi-Fi et cybersécurité de Quantum Vibe Consulting'},
- en:{n:'The Wi-Fi and cybersecurity course',k:'Training',p:'A 12-chapter course in English: modern Wi-Fi and its security in plain words, based on public sources.',a:'Title page of the Quantum Vibe Consulting Wi-Fi and cybersecurity course'},
- es:{n:'El curso de Wi-Fi y ciberseguridad',k:'Formación',p:'Un curso en inglés, en 12 capítulos: el Wi-Fi moderno y su seguridad con palabras sencillas y fuentes públicas.',a:'Portada del curso de Wi-Fi y ciberseguridad de Quantum Vibe Consulting'},
- ar:{n:'دورة الواي فاي والأمن السيبراني',k:'تدريب',p:'دورة باللغة الإنجليزية من 12 فصلًا: الواي فاي الحديث وأمنه بكلمات بسيطة ومصادر عامة.',a:'غلاف دورة الواي فاي والأمن السيبراني من Quantum Vibe Consulting'}}
+ fr:{n:'Le cours Wi-Fi et cybersécurité',k:'Formation',p:'Une formation en anglais, en 18 leçons : le Wi-Fi moderne et sa sécurité avec des mots simples et des sources publiques.',a:'Première page du cours Wi-Fi et cybersécurité de Quantum Vibe Consulting'},
+ en:{n:'The Wi-Fi and cybersecurity course',k:'Training',p:'An 18-lesson course in English: modern Wi-Fi and its security in plain words, based on public sources.',a:'Title page of the Quantum Vibe Consulting Wi-Fi and cybersecurity course'},
+ es:{n:'El curso de Wi-Fi y ciberseguridad',k:'Formación',p:'Un curso en inglés, en 18 lecciones: el Wi-Fi moderno y su seguridad con palabras sencillas y fuentes públicas.',a:'Portada del curso de Wi-Fi y ciberseguridad de Quantum Vibe Consulting'},
+ ar:{n:'دورة الواي فاي والأمن السيبراني',k:'تدريب',p:'دورة باللغة الإنجليزية من 18 درسًا: الواي فاي الحديث وأمنه بكلمات بسيطة ومصادر عامة.',a:'غلاف دورة الواي فاي والأمن السيبراني من Quantum Vibe Consulting'}}
 ];

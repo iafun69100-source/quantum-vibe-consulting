@@ -3,13 +3,13 @@ const fs=require('fs'),path=require('path');
 const BASE=process.env.BASE||'https://iafun69100-source.github.io/quantum-vibe-consulting/';
 const OUT=process.env.OUT||path.join(__dirname,'..','site');
 const L=['fr','en','es','ar'].map(l=>require('./content/'+l));
-const W=require('./content/realisations'),OF=require('./content/offres'),SC=require('./content/scenes');
-L.forEach(t=>{t.of=OF[t.code];t.nav.offers=t.of.nav;t.sc=SC[t.code]});
+const W=require('./content/realisations'),OF=require('./content/offres'),SC=require('./content/scenes'),FI=require('./content/formation-ia');
+L.forEach(t=>{t.of=OF[t.code];t.nav.offers=t.of.nav;t.sc=SC[t.code];t.fi=FI[t.code];t.nav.aitrain=t.fi.nav});
 const X=['radio','reseaux','cyber','ia','validation'];
 const TOOL={radio:'link',reseaux:'sub',cyber:'pw',ia:'auto',validation:'test'};
-const EN={home:'index',offers:'offers',radio:'radio-frequency',reseaux:'telecom-networks',cyber:'cybersecurity',ia:'artificial-intelligence',validation:'validation-delivery',work:'work',path:'background',train:'training',tools:'tools',contact:'contact',legal:'legal'};
-const S={fr:{home:'index',offers:'offres',radio:'radiofrequences',reseaux:'reseaux-telecoms',cyber:'cybersecurite',ia:'intelligence-artificielle',validation:'validation-pilotage',work:'realisations',path:'parcours',train:'formations',tools:'outils',contact:'contact',legal:'mentions-legales'},en:EN,ar:EN,
-es:{home:'index',offers:'ofertas',radio:'radiofrecuencia',reseaux:'redes-telecomunicaciones',cyber:'ciberseguridad',ia:'inteligencia-artificial',validation:'validacion-gestion',work:'proyectos',path:'trayectoria',train:'formacion',tools:'herramientas',contact:'contacto',legal:'aviso-legal'}};
+const EN={home:'index',offers:'offers',radio:'radio-frequency',reseaux:'telecom-networks',cyber:'cybersecurity',ia:'artificial-intelligence',validation:'validation-delivery',work:'work',path:'background',train:'training',aitrain:'ai-training',tools:'tools',contact:'contact',legal:'legal'};
+const S={fr:{home:'index',offers:'offres',radio:'radiofrequences',reseaux:'reseaux-telecoms',cyber:'cybersecurite',ia:'intelligence-artificielle',validation:'validation-pilotage',work:'realisations',path:'parcours',train:'formations',aitrain:'formation-ia',tools:'outils',contact:'contact',legal:'mentions-legales'},en:EN,ar:EN,
+es:{home:'index',offers:'ofertas',radio:'radiofrecuencia',reseaux:'redes-telecomunicaciones',cyber:'ciberseguridad',ia:'inteligencia-artificial',validation:'validacion-gestion',work:'proyectos',path:'trayectoria',train:'formacion',aitrain:'formacion-ia',tools:'herramientas',contact:'contacto',legal:'aviso-legal'}};
 const WH=810,VOY=['carte','telephone','voiture','faisceau','monde','metro','ia'];
 const PAGES=Object.keys(EN);
 const e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -26,7 +26,7 @@ function page(t,p,o){
  const g=[{'@type':'WebPage',...(p=='nf'?{}:{'@id':url(l,p)}),name:o.title,description:o.desc,inLanguage:l,about:{'@id':BASE+'#org'}}];
  if(p=='home'||p=='contact')g.push(org,mo);if(p=='path')g.push(mo);
  if(X.includes(p))g.push({'@type':'Service',name:t.exp[p].nav,description:o.desc,provider:{'@type':'ProfessionalService','@id':BASE+'#org',name:'Quantum Vibe Consulting',url:BASE}});
- if(p=='offers')g.push({'@type':'FAQPage',mainEntity:t.of.qa.map(x=>({'@type':'Question',name:x[0],acceptedAnswer:{'@type':'Answer',text:x[1]}}))});
+ if(p=='offers'||p=='aitrain')g.push({'@type':'FAQPage',mainEntity:(p=='offers'?t.of:t.fi).qa.map(x=>({'@type':'Question',name:x[0],acceptedAnswer:{'@type':'Answer',text:x[1]}}))});
  let out=`<!DOCTYPE html>
 <html lang="${l}" dir="${t.dir}">
 <head>
@@ -78,7 +78,7 @@ ${o.body(h,A)}
 <div class="fg">
 <div><img src="${A}logo-clair.svg" alt="" width="247" height="76" loading="lazy"><p>${t.ui.rights}</p></div>
 <div><h2>${t.nav.exp}</h2><ul>${X.map(k=>`<li><a href="${h(k)}">${t.exp[k].nav}</a></li>`).join('')}</ul></div>
-<div><h2>${t.ui.site}</h2><ul>${['offers','work','path','train','tools','contact'].map(k=>`<li><a href="${h(k)}">${t.nav[k]}</a></li>`).join('')}</ul></div>
+<div><h2>${t.ui.site}</h2><ul>${['offers','work','path','train','aitrain','tools','contact'].map(k=>`<li><a href="${h(k)}">${t.nav[k]}</a></li>`).join('')}</ul></div>
 <div><h2>${t.nav.contact}</h2><ul><li data-mailbox hidden>${mail(t,h)}</li><li dir="ltr"${l=='ar'?' class="ra"':''}>12 chemin Maurice Ferréol<br>69120 Vaulx-en-Velin, France</li></ul></div>
 </div>
 <div class="base"><span dir="ltr">© 2023-2027 Quantum Vibe Consulting, SAS, RCS Lyon 980 628 697</span><a href="${h('legal')}">${t.ui.legal}</a></div>
@@ -93,7 +93,7 @@ const pjGo=(t,h,w,c)=>w.lien?`<a class="${c}" href="${w.lien}" target="_blank" r
 const pjPdf=(t,A,w)=>w.extrait?`<a class="btn main" href="${A}projets/${w.extrait}" target="_blank" rel="noopener">${t.work.sample}<span class="vh"> ${w[t.code].n} (${t.work.tab})</span></a>`:'';
 const pjPage=(t,A,w)=>w.page?`<a class="btn main" href="${A.replace('assets/','')}${w.page}">${t.work.page}<span class="vh"> ${w[t.code].n}</span></a>`:'';
 const pjTag=(t,w)=>`<p class="etat ${w.etat}"><b>${t.work.st[w.etat]}</b><span>${w[t.code].k}</span></p>`;
-const pjCard=(t,h,A,w,go)=>`<li>${pjImg(t,A,w)}${pjTag(t,w)}<h3>${w[t.code].n}</h3><p>${w[t.code].p}</p>${go&&w.etat!='prep'?pjGo(t,h,w,'go'):''}</li>`;
+const pjCard=(t,h,A,w,go)=>`<li>${pjImg(t,A,w)}${pjTag(t,w)}<h3>${w[t.code].n}</h3><p>${w[t.code].p}</p>${w.page?pjPage(t,A,w).replace('btn main','go'):go&&w.etat!='prep'?pjGo(t,h,w,'go'):''}</li>`;
 const ofId={services:'services',cours:'cours',jeu:'jeu',preuvalis:'preuvalis'};
 const ofRows=(t,u)=>`<ul class="offers">${OF.ids.map(([k,st])=>{const r=t.of.row[k];return `<li><a href="${u}#${ofId[k]}"><span class="et ${st}">${t.of.st[st]}</span><h3>${r[0]}</h3><p>${r[1]}</p><dl><div><dt>${t.of.who}</dt><dd>${r[3]}</dd></div><div><dt>${t.of.price}</dt><dd>${r[2]}</dd></div></dl><span class="more">${t.of.see}</span></a></li>`}).join('')}</ul>`;
 const steps=(t,c)=>`<ol class="${c}">${t.of.nx.map(s=>`<li><h3>${s[0]}</h3><p>${s[1]}</p></li>`).join('')}</ol>`;
@@ -151,21 +151,29 @@ ${OF.ids.slice(1).map(([k,st],i)=>{const x=Q.prod[k],g=IMG[k],b=k=='jeu'?[A+'pro
 <section class="sec mist"><div class="w"><h2>${Q.nH}</h2>${steps(t,'three')}</div></section>
 ${end(t,h,A)}`});
 
- add('work',{...Z,body:(h,A)=>`<section class="ph"><div class="w"><h1>${Z.h1}</h1><p class="lead">${Z.lead}</p></div></section>
-<section class="sec"><div class="w pjs">${W.filter(w=>w.grand).map(w=>{const c=w[l];return `<article class="pj" id="${w.id}">${pjImg(t,A,w)}<div>${pjTag(t,w)}<h2>${c.n}</h2><p class="lead">${c.p}</p><ul>${c.f.map(x=>`<li>${x}</li>`).join('')}</ul><div class="row">${pjPage(t,A,w)}${pjPdf(t,A,w)}${pjGo(t,h,w,'btn'+(w.lien?' main':''))}</div></div></article>`}).join('')}</div></section>
-<section class="sec mist"><div class="w"><h2>${Z.more}</h2><ul class="cards">${W.filter(w=>!w.grand).map(w=>pjCard(t,h,A,w,true)).join('')}</ul></div></section>
+ add('work',{...Z,body:(h,A)=>`<section class="ph"><div class="w"><h1>${Z.h1}</h1><p class="lead">${Z.lead}</p><div class="row"><a class="btn" href="#projets">${t.sc.ch[3]}</a><a class="btn" href="#chaines">${t.sc.ch[2]}</a></div></div></section>
+<section class="sec" id="projets"><div class="w pjs">${W.filter(w=>w.grand).map(w=>{const c=w[l];return `<article class="pj" id="${w.id}">${pjImg(t,A,w)}<div>${pjTag(t,w)}<h2>${c.n}</h2><p class="lead">${c.p}</p><ul>${c.f.map(x=>`<li>${x}</li>`).join('')}</ul><div class="row">${pjPage(t,A,w)}${pjPdf(t,A,w)}${pjGo(t,h,w,'btn'+(w.lien?' main':''))}</div></div></article>`}).join('')}</div></section>
+<section class="sec dark" id="chaines"><div class="w"><h2>${t.sc.ch[0]}</h2><p class="lead">${t.sc.ch[1]}</p><ul class="cards duos">${W.filter(w=>w.chaine).map(w=>pjCard(t,h,A,w,true)).join('')}</ul></div></section>
+<section class="sec mist"><div class="w"><h2>${Z.more}</h2><ul class="cards">${W.filter(w=>!w.grand&&!w.chaine).map(w=>pjCard(t,h,A,w,true)).join('')}</ul></div></section>
 ${end(t,h,A)}`});
  const P=t.path;
  add('path',{...P,body:(h,A)=>`<section class="ph"><div class="w phf"><div><h1>${P.h1}</h1><p class="lead">${P.lead}</p><div class="row"><a class="btn main" href="${h('contact')}">${t.ui.talk}</a></div></div><div class="pic"><img src="${A}portrait.webp" alt="${H.fA}" width="900" height="1125"></div></div></section>
 <section class="sec dark voy"><div class="w"><div class="voyh"><h2>${t.sc.tl}</h2>${pp(t)}</div>
-<ol class="tl">${P.tl.map((x,i)=>`<li><video muted loop playsinline preload="none" poster="${A}parcours/${VOY[i]}.webp" width="720" height="720" role="img" aria-label="${t.sc.a[i]}" tabindex="-1"><source src="${A}parcours/${VOY[i]}.mp4" type="video/mp4"></video><div><b>${x[0]}</b><h3>${x[1]}<span>${x[2]}</span></h3><p>${x[3]}</p></div></li>`).join('')}</ol></div></section>
+<ol class="tl">${P.tl.map((x,i)=>`<li><video muted loop playsinline preload="none" poster="${A}parcours/${VOY[i]}.webp" width="720" height="720" role="img" aria-label="${t.sc.a[i]}" tabindex="-1"><source src="${A}parcours/${VOY[i]}.mp4" type="video/mp4"></video><div><b>${x[0]}</b><h3>${x[1]}${x[2].split('|').map((y,i,z)=>`<span${z[1]&&!i?' class="cl"':''}>${y}</span>`).join('')}</h3><p>${x[3]}</p></div></li>`).join('')}</ol></div></section>
 <section class="sec mist"><div class="w"><h2>${P.skH}</h2><ul class="six">${P.sk.map(x=>`<li><h3>${x[0]}</h3><p>${x[1]}</p></li>`).join('')}</ul></div></section>
 <section class="sec"><div class="w split t"><h2>${P.eduH}</h2><ul class="edu">${P.edu.map(x=>`<li>${x}</li>`).join('')}</ul></div></section>
 ${end(t,h,A)}`});
  const R=t.train;
  add('train',{...R,body:(h,A)=>`<section class="ph media"><div class="w"><h1>${R.h1}</h1><p class="lead">${R.lead}</p><div class="row"><a class="btn main" href="${h('contact','?s=formation')}">${R.cta}</a></div></div><div class="bg"><img src="${A}formation.webp" alt="" width="1920" height="1080" fetchpriority="high"></div></section>
 <section class="sec"><div class="w"><h2>${R.lH}</h2><ul class="prog">${R.pr.map(x=>`<li><h3>${x[0]}</h3><p>${R.aud}${l=='fr'?' :':':'} ${x[1]}</p><ul>${x[2].map(y=>`<li>${y}</li>`).join('')}</ul><a class="go" href="${h(x[3])}">${t.exp[x[3]].nav}</a></li>`).join('')}</ul></div></section>
-<section class="sec mist"><div class="w split t"><h2>${R.howH}</h2><div><p class="lead">${R.how}</p><div class="row"><a class="btn" href="${h('contact','?s=formation')}">${R.cta}</a></div></div></div></section>
+<section class="sec mist"><div class="w split t"><h2>${R.howH}</h2><div><p class="lead">${R.how}</p><div class="row"><a class="btn" href="${h('contact','?s=formation')}">${R.cta}</a><a class="btn" href="${h('aitrain')}">${t.fi.nav}</a></div></div></div></section>
+${end(t,h,A)}`});
+ const I2=t.fi;
+ add('aitrain',{...I2,body:(h,A)=>`<section class="ph"><div class="w phf fia"><div><h1>${I2.h1}</h1><p class="lead">${I2.lead}</p><div class="row"><a class="btn main" href="${h('contact','?s=formation')}">${I2.cta}</a><a class="btn" href="#videos">${I2.free}</a></div></div><video muted loop playsinline preload="none" poster="${A}parcours/ia.webp" width="720" height="720" role="img" aria-label="${I2.alt}" tabindex="-1"><source src="${A}parcours/ia.mp4" type="video/mp4"></video></div>${pp(t)}</section>
+<section class="sec"><div class="w"><h2>${I2.wH}</h2><p class="lead">${I2.wP}</p><ul class="three ate">${I2.w.map(x=>`<li><h3>${x[0]}</h3><p>${R.aud}${l=='fr'?' :':':'} ${x[1]}</p><ul class="ck">${x[2].map(y=>`<li>${y}</li>`).join('')}</ul></li>`).join('')}</ul><p class="lan"><span>${I2.price}</span><a class="go" href="${h('offers','#auto')}">${I2.priceC}</a></p></div></section>
+<section class="sec mist" id="videos"><div class="w split t"><div><h2>${I2.vH}</h2><p class="lead">${I2.vP}</p></div><ul class="vids">${FI.videos.map(v=>`<li><span>${I2.vL[v[0]]}, ${v[3]}</span><h3 lang="${v[0]}" dir="ltr">${v[2]}</h3><a class="go" href="https://www.youtube.com/watch?v=${v[1]}" target="_blank" rel="noopener">${I2.vC}<span class="vh"> : ${v[2]} (${t.work.tab})</span></a></li>`).join('')}</ul></div></section>
+<section class="sec dark"><div class="w split"><div><h2>${I2.pH}</h2><p class="lead">${I2.pP}</p></div><div class="row flat"><a class="btn" href="${h('work','#chaines')}">${I2.pC}</a></div></div></section>
+<section class="sec"><div class="w split t"><h2>${I2.qH}</h2><div class="faq">${I2.qa.map(x=>`<details><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join('')}</div></div></section>
 ${end(t,h,A)}`});
  const O=t.tools;
  add('tools',{...O,body:(h,A)=>`<section class="ph"><div class="w"><h1>${O.h1}</h1><p class="lead">${O.lead}</p></div></section>
@@ -186,7 +194,7 @@ ${I('msg',C.msg,`<textarea id="msg" name="msg" maxlength="1500" placeholder="${e
 const all=Object.assign({},...L.map(build));
 const f=L[0];all['404.html']=page(f,'nf',{title:f.nf.title,desc:f.nf.p,body:h=>`<section class="ph"><div class="w"><h1>${f.nf.h1}</h1><p class="lead">${f.nf.p}</p><div class="row"><a class="btn main" href="${h('home')}">${f.nf.c}</a></div></div></section>`});
 const day=new Date().toISOString().slice(0,10);
-all['sitemap.xml']='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+L.flatMap(t=>PAGES.map(p=>`<url><loc>${url(t.code,p)}</loc><lastmod>${day}</lastmod>${L.map(k=>`<xhtml:link rel="alternate" hreflang="${k.code}" href="${url(k.code,p)}"/>`).join('')}</url>`)).join('\n')+W.filter(w=>w.page).map(w=>`\n<url><loc>${BASE}${w.page.replace('index.html','')}</loc><lastmod>${day}</lastmod></url>`).join('')+'\n</urlset>\n';
+all['sitemap.xml']='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+L.flatMap(t=>PAGES.map(p=>`<url><loc>${url(t.code,p)}</loc><lastmod>${day}</lastmod>${L.map(k=>`<xhtml:link rel="alternate" hreflang="${k.code}" href="${url(k.code,p)}"/>`).join('')}</url>`)).join('\n')+W.filter(w=>w.page&&w.etat!='prep').map(w=>`\n<url><loc>${BASE}${w.page.replace('index.html','')}</loc><lastmod>${day}</lastmod></url>`).join('')+'\n</urlset>\n';
 all['robots.txt']=`User-agent: *\nAllow: /\nSitemap: ${BASE}sitemap.xml\n`;
 all['site.webmanifest']=JSON.stringify({name:'Quantum Vibe Consulting',short_name:'Quantum Vibe',start_url:'./index.html',display:'browser',background_color:'#0b1b3a',theme_color:'#0b1b3a',icons:[{src:'assets/icone-192.png',sizes:'192x192',type:'image/png'},{src:'assets/icone-512.png',sizes:'512x512',type:'image/png'}]},null,1);
 all['.nojekyll']='';
@@ -196,7 +204,7 @@ all['README.md']=`# Site Quantum Vibe Consulting
 Site statique en quatre langues (français, anglais, espagnol, arabe), sans traceur.
 
 - **Adresse e-mail affichée** : une seule ligne à modifier, dans \`contact.js\`.
-- Les textes sont dans \`source/content/\`, un fichier par langue. Les réalisations (page et accueil) sont dans \`source/content/realisations.js\` : un bloc par projet, une image dans \`assets/projets/\`. Les offres et leurs prix sont dans \`source/content/offres.js\`. La mise en page est dans \`source/site.css\`, les interactions dans \`source/site.js\`.
+- Les textes sont dans \`source/content/\`, un fichier par langue. Les réalisations (page et accueil) sont dans \`source/content/realisations.js\` : un bloc par projet, une image dans \`assets/projets/\`. Les offres et leurs prix sont dans \`source/content/offres.js\`. La page « Formation IA » est dans \`source/content/formation-ia.js\`, les textes des scènes 3D dans \`source/content/scenes.js\`. La mise en page est dans \`source/site.css\`, les interactions dans \`source/site.js\`.
 - Reconstruire les pages : \`cd source && OUT=.. node build.js\` (Node.js, sans dépendance), puis publier. \`contact.js\` n'est jamais écrasé.
 - Changer d'adresse web : \`BASE=https://exemple.fr/ OUT=.. node build.js\`.
 - \`_headers\` contient des réglages de sécurité lus par Cloudflare Pages. GitHub Pages les ignore.
