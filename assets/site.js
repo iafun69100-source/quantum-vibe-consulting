@@ -28,6 +28,9 @@ if(location.hash.length>1)(function(){
 
 function label(b,off){b.setAttribute('aria-pressed',off);b.setAttribute('aria-label',off?b.dataset.play:b.dataset.pause)}
 
+/* film de présentation : le lien de l'accueil le lance */
+(function(){var g=$('.vgo'),v=$('.film video');if(g&&v)g.addEventListener('click',function(){var p=v.play();if(p)p.catch(function(){})})})();
+
 /* vidéos d'en-tête */
 $$('.ph video').forEach(function(v){
  var b=$('.pp',v.closest('.ph')),off=calm;

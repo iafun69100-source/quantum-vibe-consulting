@@ -380,3 +380,8 @@ footer{background:var(--navy);color:var(--pale);padding-block:64px 32px;border-t
 @media(max-width:860px){.fg{grid-template-columns:1fr 1fr}.fg>:first-child{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 @media print{.top,.pp,.end,footer{display:none}}
+.duo.film{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(32px,4.5vw,72px)}
+.film figure{margin:0}.film video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:18px;background:var(--navy)}
+.film figcaption{margin-top:12px;color:var(--soft)}
+.vgo{margin-top:22px;align-self:flex-start;color:#fff}.vgo::before{content:"";display:inline-block;margin-inline-end:10px;border-block:7px solid transparent;border-inline-start:11px solid var(--orange)}
+@media(max-width:860px){.duo.film{grid-template-columns:1fr}}
